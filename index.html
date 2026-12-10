@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Libretto esami STP</title>
+<meta name="theme-color" content="#1f3a93">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Libretto">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<meta name="claude:search" content="Web app per pianificare gli esami di una laurea triennale in psicologia. Mostra il calendario della sessione invernale con gli esami scelti, il conto alla rovescia al prossimo esame, i giorni di studio tra un esame e l'altro, gli avvisi se due esami cadono lo stesso giorno, il secondo semestre con i tirocini e un libretto con CFU, stati e voti. Per ogni esame si sceglie l'appello toccando un pulsante, con quello consigliato evidenziato; i dati si salvano sull'account.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: uno strumento di studio personale, chiaro e veloce sul telefono
+   IDEA il libretto universitario e l'agenda della sessione: carta bianca, inchiostro blu, timbro rosso per ciò che incombe
+   PICTURE il calendario della sessione (11 gen – 12 feb, lun–ven) con gli esami scelti scritti sui giorni
+   COLOUR bianco carta, inchiostro blu #1f3a93, vermiglio #d9481f per consigli, scadenze e conflitti, azzurro pallido per i giorni d'appello
+   TYPE Fraunces per date e cifre grandi + Figtree per il testo
+   LAYOUT laptop: calendario a sinistra, sequenza degli esami a destra; telefono: prossimo esame, calendario, sequenza, poi scelta appelli */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1220);--paper:light-dark(#f4f6fb,#161b2e);--ink:light-dark(#14171f,#eef1f8);--mute:light-dark(#5b6275,#a3aac0);--line:light-dark(#dde2ee,#2a3150);--blue:light-dark(#1f3a93,#8ea8ff);--onblue:light-dark(#ffffff,#0e1220);--pale:light-dark(#e3e9f8,#222c4d);--red:light-dark(#d9481f,#ff7a52);--redbg:light-dark(#fde9e2,#3a1f18);--ok:light-dark(#1f7a4d,#5fd39a);--okbg:light-dark(#e3f4ea,#163325)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+.band{padding-block:clamp(22px,4vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+h1,h2{font-family:Fraunces,Georgia,serif;letter-spacing:-.02em;line-height:1.05;margin:0}
+h1{font-size:clamp(30px,5vw,44px)}h2{font-size:clamp(26px,3.4vw,34px);margin-bottom:6px}
+.sub{color:var(--mute);margin:6px 0 0}
+button{font-family:inherit}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--paper);border-bottom:1px solid var(--line);padding-top:max(22px,env(safe-area-inset-top,0px))}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:8px 20px}
+.next{margin-top:18px;background:var(--redbg);border-radius:16px;padding:16px 18px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px}
+.next .cd{font:700 clamp(36px,6vw,56px)/1 Fraunces,Georgia,serif;color:var(--red);white-space:nowrap}
+.next .nm{font-size:19px;font-weight:700}
+.next .dd{color:var(--mute);font-size:15px;width:100%}
+.stats{display:flex;flex-wrap:wrap;gap:6px 22px;margin:14px 0 0;font-size:15px;color:var(--mute)}
+.stats b{font:700 22px/1 Fraunces,Georgia,serif;color:var(--ink);margin-right:4px}
+.sync{font-size:14px;color:var(--mute);margin:12px 0 0}
+.sync::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mute);margin-right:8px;vertical-align:1px}
+.sync.ok::before{background:var(--ok)}.sync.err::before{background:var(--red)}
+.nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.nav .in{display:flex;gap:6px;overflow-x:auto;padding:8px max(5vw,16px);max-width:1280px;margin:0 auto;scrollbar-width:none}
+.nav a{flex:none;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;padding:10px 14px;border-radius:999px;border:1px solid var(--line)}
+.nav a:hover{border-color:var(--blue);color:var(--blue)}
+</style>
+<header class="top band">
+  <div class="wrap">
+    <div class="head"><h1>Libretto esami 2026/27</h1><span class="sub">Scienze e Tecniche Psicologiche · Pavia</span></div>
+    <div id="next" class="next"></div>
+    <p class="stats" id="stats"></p>
+    <p class="sync" id="sync">Salvato su questo dispositivo.</p>
+  </div>
+</header>
+<nav class="nav" aria-label="Sezioni"><div class="in"><a href="#sessione">Sessione</a><a href="#appelli">Scegli gli appelli</a><a href="#semestre">2° semestre</a><a href="#estate">Estate</a><a href="#libretto">Libretto</a></div></nav>
+
+<style>
+.sess{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(20px,4vw,44px);align-items:start;margin-top:18px}
+.cal{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.cal .wd{font-size:13px;color:var(--mute);font-weight:600;padding:0 4px 2px}
+.day{min-height:84px;border:1px solid var(--line);border-radius:10px;padding:6px;display:flex;flex-direction:column;gap:3px;background:var(--bg)}
+.day .n{font:700 18px/1 Fraunces,Georgia,serif;color:var(--mute)}
+.day .n small{font:600 12px Figtree,sans-serif;margin-left:4px}
+.day.ap{background:var(--pale)}
+.day.off{background:none;border-style:dashed;min-height:44px}
+.day.off .n{font-size:14px;opacity:.6}
+.mh{font:700 20px/1.1 Fraunces,Georgia,serif;margin:0 0 8px}
+.cal+.mh{margin-top:20px}
+.day.ap .n{color:var(--ink)}
+.day.today{border-color:var(--ink)}
+.day.x{border:2px solid var(--red)}
+.day i{font-style:normal;font-size:13px;font-weight:700;line-height:1.15;background:var(--blue);color:var(--onblue);border-radius:6px;padding:3px 5px;overflow-wrap:anywhere}
+.day i.b{background:var(--red);color:#fff}
+.cleg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--mute);margin-top:10px}
+.cleg span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--k)}
+.seq{list-style:none;margin:0;padding:0}
+.seq li{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;padding:12px 0;border-top:1px solid var(--line)}
+.seq .dt{font-family:Fraunces,Georgia,serif;line-height:1}
+.seq .dt b{display:block;font-size:34px;color:var(--blue)}
+.seq .dt span{font-size:14px;color:var(--mute);white-space:nowrap}
+.seq h3{margin:0;font-size:18px;line-height:1.25}
+.seq p{margin:2px 0 0;font-size:15px;color:var(--mute)}
+.seq .gap{display:block;border:0;padding:4px 0 4px 78px;font-size:14px;color:var(--ok);font-weight:600}
+.seq .gap.tight{color:var(--red)}
+.alert{background:var(--redbg);color:var(--red);border-radius:12px;padding:10px 14px;font-weight:600;font-size:15px;margin:0 0 12px}
+.later{font-size:15px;color:var(--mute);margin:14px 0 0}
+.later b{color:var(--ink)}
+@media(max-width:760px){.sess{grid-template-columns:1fr}.day{min-height:70px;padding:4px}.day i{font-size:12px;padding:2px 4px}}
+</style>
+<section class="band" id="sessione">
+  <div class="wrap">
+    <h2>La tua sessione invernale</h2>
+    <p class="sub">11 gennaio – 12 febbraio 2027. In azzurro i giorni con almeno un appello dei tuoi esami. <span id="sessTot"></span></p>
+    <div class="sess">
+      <div>
+        <div id="cal" aria-label="Calendario di gennaio e febbraio 2027"></div>
+        <div class="cleg"><span style="--k:var(--blue)">Esame scelto</span><span style="--k:var(--red)">Prenotato</span><span style="--k:var(--pale)">Giorno d'appello</span></div>
+        <p class="cleg" style="margin-top:4px">I giorni tratteggiati sono fuori dalla sessione (prima dell'11 gennaio e dopo il 12 febbraio).</p>
+      </div>
+      <div>
+        <div id="alerts"></div>
+        <ol class="seq" id="seq"></ol>
+        <p class="later" id="later"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.alt{background:var(--paper);border-block:1px solid var(--line)}
+.ex{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:10px}
+.ex h3{margin:0;font-size:18px;line-height:1.25}
+.meta{color:var(--mute);font-size:14px;margin:2px 0 6px}
+.note{font-size:15px;margin:0 0 10px}
+.yh{font:700 22px/1.1 Fraunces,Georgia,serif;margin:26px 0 2px;padding-bottom:8px;border-bottom:2px solid var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:flex;flex-direction:column;align-items:flex-start;gap:1px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:8px 12px;min-height:48px;cursor:pointer;text-align:left}
+.chip b{font-size:16px;white-space:nowrap}
+.chip small{font-size:13px;color:var(--mute)}
+.chip.rec{border-color:var(--red)}
+.chip.rec small{color:var(--red);font-weight:600}
+.chip.on{background:var(--blue);border-color:var(--blue);color:var(--onblue)}
+.chip.on small{color:inherit;opacity:.85}
+.out{font-size:14px;color:var(--red);font-weight:600;margin:8px 0 0}
+.mine{font-size:14px;color:var(--mute);margin:8px 0 0}
+</style>
+<section class="band alt" id="appelli">
+  <div class="wrap">
+    <h2>Scegli gli appelli</h2>
+    <p class="sub">Le date vere dei 9 esami aperti su MyUnipv, nello stesso ordine del foglio. Tocca l'appello che vuoi: quello col bordo rosso è il mio consiglio, quello pieno in blu è la tua scelta.</p>
+    <div id="pick"></div>
+  </div>
+</section>
+
+<style>
+.per{display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:10px;margin:16px 0 18px}
+.per div{border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.per b{display:block;font:700 22px/1.1 Fraunces,Georgia,serif;color:var(--blue)}
+.per span{font-size:15px;color:var(--mute)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(17em,1fr));gap:12px}
+.card{border:1px solid var(--line);border-radius:14px;padding:16px}
+.card h3{margin:6px 0 2px;font-size:18px;line-height:1.25}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 8px;border-radius:6px;background:var(--paper);color:var(--mute)}
+.tag.r{background:var(--redbg);color:var(--red)}
+.tpv{margin-top:18px;border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.tpv h3{margin:0 0 8px;font-size:19px}
+.tpv ul{margin:0;padding-left:18px}.tpv li{margin:4px 0}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--bg)}
+.seg button{font-weight:600;font-size:14px;border:0;background:none;color:var(--mute);padding:8px 12px;border-radius:999px;cursor:pointer;min-height:38px}
+.seg button[aria-pressed=true][data-s=todo]{background:var(--line);color:var(--ink)}
+.seg button[aria-pressed=true][data-s=book]{background:var(--red);color:#fff}
+.seg button[aria-pressed=true][data-s=done]{background:var(--blue);color:var(--onblue)}
+</style>
+<section class="band" id="semestre">
+  <div class="wrap">
+    <h2>2° semestre</h2>
+    <p class="sub">Due esami da 9 CFU e due tirocini a frequenza obbligatoria.</p>
+    <div class="per">
+      <div><b>1 mar – 21 mag</b><span>Lezioni dei corsi da 9 CFU · pausa 25–30 marzo</span></div>
+      <div><b>22 feb – 4 giu</b><span>Incontri TPV · pausa 25–30 marzo e 2 giugno</span></div>
+      <div><b>7 giu – 23 lug</b><span>Sessione estiva, 3 appelli</span></div>
+    </div>
+    <div class="cards" id="semCards"></div>
+    <div class="tpv">
+      <h3>Come funzionano i due TPV</h3>
+      <ul>
+        <li><b>Niente esame con voto:</b> finisce con un giudizio di idoneità, verbalizzato dal docente.</li>
+        <li><b>50 ore per 2 CFU:</b> 12 in aula in presenza, 12 online di esercitazione, 10 online supervisionate, 16 di studio.</li>
+        <li><b>Frequenza in aula al 100%:</b> 6 gruppi in ordine alfabetico, lezioni di 2 ore a settimane alterne.</li>
+        <li><b>Assenze:</b> recupero in un altro gruppo solo per motivi di salute con certificato, avvisando il docente prima.</li>
+        <li><b>Senza idoneità</b> si rifrequenta tutto il TPV l'anno dopo.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+.rows{margin-top:12px}
+.r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;padding:12px 0;border-top:1px solid var(--line)}
+.r h4{margin:0;font-size:17px;font-weight:600;line-height:1.3}
+.r .cf{font:700 20px/1 Fraunces,Georgia,serif;color:var(--blue);white-space:nowrap;text-align:right}
+.r .ctl{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.r.done h4{color:var(--mute)}
+details{margin-top:10px;border-top:1px solid var(--line)}
+summary{cursor:pointer;font-weight:600;padding:12px 0;min-height:44px;color:var(--blue)}
+.grid{display:grid;grid-template-columns:repeat(30,minmax(0,1fr));gap:2px;margin-top:8px}
+.cell{aspect-ratio:1;border-radius:2px;background:var(--line)}
+.cell.d{background:var(--blue)}.cell.b{background:var(--red)}.cell.p{background:light-dark(#9fb4e8,#3a4d8f)}
+.gl{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--mute);margin:8px 0 0}
+.gl span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--k)}
+label.f{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--mute)}
+select{font:16px Figtree,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:7px 10px;min-height:40px}
+.foot{font-size:14px;color:var(--mute)}
+.foot a{color:var(--blue)}
+.reset{font-weight:600;font-size:14px;border:1px solid var(--line);background:var(--bg);color:var(--mute);border-radius:999px;padding:10px 14px;cursor:pointer;min-height:44px}
+@media(max-width:520px){.grid{grid-template-columns:repeat(20,minmax(0,1fr))}}
+</style>
+<section class="band alt" id="estate">
+  <div class="wrap">
+    <h2>Estate e settembre</h2>
+    <p class="sub">Sessione estiva 7 giugno – 23 luglio, settembre 30 agosto – 17 settembre. Le date di questi appelli non sono ancora uscite.</p>
+    <div class="rows" id="est"></div>
+  </div>
+</section>
+
+<section class="band" id="libretto">
+  <div class="wrap">
+    <h2>Libretto</h2>
+    <p class="sub">Una casella per ogni CFU. Segna gli esami superati e il voto: conteggi e media si aggiornano da soli.</p>
+    <div class="grid" id="grid"></div>
+    <div class="gl"><span style="--k:var(--blue)">Superato</span><span style="--k:var(--red)">Prenotato</span><span style="--k:light-dark(#9fb4e8,#3a4d8f)">Scelto per gen–feb</span><span style="--k:var(--line)">Da fare</span></div>
+    <div id="list"></div>
+    <p style="margin-top:22px"><button class="reset" id="reset" type="button">Ripristina il piano iniziale</button> <span class="foot" id="resetMsg"></span></p>
+    <p class="foot">Del 1° anno ho considerato superati tutti gli esami tranne Psicologia dinamica e Psicometria: se non è così, cambia lo stato qui sopra.</p>
+    <p class="foot">Date degli appelli invernali: MyUnipv, 7 dicembre 2026. Fonti: <a href="https://stp.cdl.unipv.it/it/studiare/calendario-didattico">calendario didattico</a> · <a href="https://stp.cdl.unipv.it/it/studiare/tirocinio-pratico-valutativo-tpv-descrizione-e-regole">regole TPV</a> · <a href="https://unipv.unifind.cineca.it/resource/cds/8414">insegnamenti e semestri</a></p>
+  </div>
+</section>
+
+<script>
+{
+const E=[
+{id:'dinamica',sh:'Dinamica',n:'Psicologia dinamica',c:9,y:1,s:'todo',p:null,ap:['2027-01-26','2027-02-04'],ty:'Scritto e orale',sem:'2° sem',t:'Esame',note:'Data da decidere: scegli tu un appello o "più avanti".'},
+{id:'psicometria',sh:'Psicometria',n:'Psicometria',c:9,y:1,s:'todo',p:null,ap:['2027-01-13','2027-01-27'],ty:'Scritto',sem:'2° sem',t:'Esame',note:'Data da decidere. Stesso docente (Russo) di Tecniche di analisi dei dati: conviene darli vicini.'},
+{id:'generale',n:'Psicologia generale',c:9,y:1,s:'done',t:'Esame'},
+{id:'fondamenti',n:"Fondamenti anatomo-fisiologici dell'attività psichica",c:9,y:1,s:'done',t:'Esame'},
+{id:'sviluppo',n:'Psicologia dello sviluppo',c:9,y:1,s:'done',t:'Esame'},
+{id:'sociale',n:'Psicologia sociale',c:9,y:1,s:'done',t:'Esame'},
+{id:'scelta1',n:'Esame a scelta del 1° anno',c:6,y:1,s:'done',t:'Esame'},
+{id:'tpvsvil',n:'TPV · Strumenti di valutazione in ambito sviluppo ed educazione',c:2,y:1,s:'done',t:'TPV'},
+{id:'clinica',sh:'Clinica',n:'Psicologia clinica',c:9,y:2,s:'todo',p:'2027-01-11',ap:['2027-01-11','2027-01-25'],ty:'Orale',sem:'1° sem',t:'Esame',note:"Il primo della sessione: l'11 gennaio è l'unico appello prima di Lavoro."},
+{id:'lavoro',sh:'Lavoro',n:'Psicologia del lavoro',c:9,y:2,s:'todo',p:'2027-02-01',ap:['2027-01-14','2027-02-01'],ty:'Scritto',sem:'1° sem',t:'Esame',note:'Il 14 gennaio cadrebbe 3 giorni dopo Clinica: con il 1° febbraio hai tre settimane piene.'},
+{id:'informatica',sh:'Informatica',n:'Informatica',c:3,y:2,s:'todo',p:'2027-02-03',ap:['2027-01-13','2027-02-03'],ty:'Scritto',sem:'2° sem',t:'Esame',note:"L'ultimo della sessione, come vuoi tu: 3 CFU, bastano i giorni dopo Lavoro."},
+{id:'tpvclin',n:'TPV · Strumenti di valutazione in ambito clinico',c:2,y:2,s:'todo',per:'22 feb – 4 giu',t:'TPV',doc:'Salvini e colleghi, 6 gruppi'},
+{id:'tpvcogn',n:'TPV · Strumenti di valutazione cognitiva e neuropsicologica',c:2,y:2,s:'todo',per:'22 feb – 4 giu',t:'TPV',doc:'De Maio, 6 gruppi'},
+{id:'tad',sh:'Analisi dati',n:'Tecniche di analisi dei dati',c:6,y:2,s:'todo',p:'EST',ap:['2027-01-13','2027-01-27'],ty:'Scritto',sem:'1° sem',t:'Esame',note:"Consiglio l'estate, vicino a Psicometria. Per anticipare: 13 o 27 gennaio."},
+{id:'fisiologica',sh:'Fisiologica',n:'Psicologia fisiologica',c:9,y:2,s:'todo',p:'EST',ap:['2027-01-18','2027-02-08'],ty:'Scritto',sem:'1° sem',t:'Esame',note:"Corso finito a dicembre: per anticipare hai il 18 gennaio o l'8 febbraio."},
+{id:'apei',sh:'Apprendimento',n:'Apprendimento, pensiero e intelligenza',c:9,y:2,s:'todo',p:'EST',ap:['2027-01-13','2027-01-28'],ty:'Scritto',sem:'2° sem',t:'Esame',doc:'Cherubini',per:'1 mar – 21 mag',note:'Le lezioni sono nel 2° semestre: meglio darlo in estate, dopo il corso.'},
+{id:'educazione',sh:'Educazione',n:"Psicologia dell'educazione: applicazioni e interventi di psicologia scolastica",c:9,y:2,s:'todo',p:'EST',ap:['2027-01-19','2027-02-09'],ty:'Scritto e orale',sem:'2° sem',t:'Esame',doc:'Zanetti, Tamburnotti',per:'1 mar – 21 mag',note:'Le lezioni sono nel 2° semestre: meglio darlo in estate o a settembre.'},
+{id:'test',n:'Teoria e tecnica dei test',c:9,y:3,s:'todo',t:'Esame'},
+{id:'personalita',n:'Psicologia della personalità e delle differenze individuali',c:9,y:3,s:'todo',t:'Esame'},
+{id:'sceltaA',n:'A scelta: Psicologia cognitiva, Riabilitazione cognitiva o Sviluppo tipico e atipico',c:6,y:3,s:'todo',t:'Esame'},
+{id:'sceltaB',n:'A scelta: un altro dei tre',c:6,y:3,s:'todo',t:'Esame'},
+{id:'inglese',n:'Inglese scientifico',c:3,y:3,s:'todo',t:'Esame'},
+{id:'tpvlav',n:'TPV · Strumenti di valutazione in area lavoro e organizzazione',c:2,y:3,s:'todo',t:'TPV'},
+{id:'tpvdeo',n:'TPV · Deontologia ed etica professionale',c:2,y:3,s:'todo',t:'TPV'},
+{id:'integr',n:'Attività formative integrative base',c:6,y:3,s:'todo',t:'Altro',note:'1 CFU viene dal test TECO.'},
+{id:'libera',n:'Esami a libera scelta',c:12,y:3,s:'todo',t:'Esame',note:'12 CFU, anche da altri corsi.'},
+{id:'finale',n:'Prova finale',c:5,y:3,s:'todo',t:'Altro',note:'Elaborato su un articolo scientifico in inglese.'}
+];
+const ORD=[['1° anno',['dinamica','psicometria']],['2° anno',['clinica','lavoro','informatica','tad','fisiologica','apei','educazione']]];
+const KEY='libretto-stp-v1',WIN_START='2027-01-11',WIN_END='2027-02-12';
+const byId=id=>E.find(x=>x.id===id);
+let saved={};
+try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){saved={}}
+const okD=x=>typeof x==='string'&&(x==='EST'||/^\d{4}-\d{2}-\d{2}$/.test(x));
+const st=id=>{const e=byId(id),o=saved[id]||{};return{s:['todo','book','done'].includes(o.s)?o.s:e.s,d:okD(o.d)?o.d:'',v:typeof o.v==='string'?o.v:''}};
+const esc=x=>String(x??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const MES=['gen','feb','mar','apr','mag','giu','lug','ago','set','ott','nov','dic'],GG=['dom','lun','mar','mer','gio','ven','sab'];
+const pd=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const add=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const today=()=>{const t=new Date();return new Date(t.getFullYear(),t.getMonth(),t.getDate())};
+const fmt=w=>{const d=pd(w);return `${GG[d.getDay()]} ${d.getDate()} ${MES[d.getMonth()]}`};
+const fmtD=d=>`${GG[d.getDay()]} ${d.getDate()} ${MES[d.getMonth()]}`;
+const diff=(a,b)=>Math.round((b-a)/864e5);
+const choice=e=>st(e.id).d||e.p||'';
+const when=e=>{const c=choice(e);return c&&c!=='EST'?c:null};
+const mine=e=>{const d=st(e.id).d;return !!d&&d!==e.p};
+const isTpv=e=>e.t==='TPV';
+const lab={todo:'Da fare',book:'Prenotato',done:'Superato'};
+const winter=()=>E.filter(e=>st(e.id).s!=='done'&&when(e)&&when(e)>=WIN_START&&when(e)<=WIN_END).sort((a,b)=>when(a)<when(b)?-1:when(a)>when(b)?1:0);
+const clashes=()=>{const m={};for(const e of winter()){(m[when(e)]=m[when(e)]||[]).push(e)}return m};
+
+function head(){
+  let got=0,win=0,miss=0,sum=0,cf=0;
+  for(const e of E){const o=st(e.id);if(o.s==='done'){got+=e.c;if(e.t==='Esame'&&o.v){sum+=(o.v==='30L'?30:+o.v)*e.c;cf+=e.c}}else miss++}
+  for(const e of winter())win+=e.c;
+  const nx=E.filter(e=>st(e.id).s!=='done'&&when(e)&&pd(when(e))>=today()).sort((a,b)=>when(a)<when(b)?-1:1)[0];
+  const el=document.getElementById('next');
+  if(nx){const d=pd(when(nx)),n=diff(today(),d);el.innerHTML=`<span class="cd">${n===0?'Oggi':n===1?'Domani':'Tra '+n+' giorni'}</span><span class="nm">${esc(nx.n)}</span><span class="dd">${fmtD(d)} ${d.getFullYear()} · ${esc(nx.ty)} · ${st(nx.id).s==='book'?'prenotato':'da prenotare su MyUnipv'}</span>`}
+  else el.innerHTML='<span class="nm">Nessun esame in calendario: scegli un appello qui sotto.</span>';
+  const media=cf?sum/cf:null;
+  document.getElementById('stats').innerHTML=`<span><b>${got}</b>di 180 CFU</span><span><b>${180-got}</b>mancanti · ${miss} attività</span><span><b>${got+win}</b>dopo l'inverno</span><span><b>${media?media.toFixed(2).replace('.',','):'–'}</b>${media?'media · base '+(media*110/30).toFixed(1).replace('.',',')+'/110':'media'}</span>`;
+}
+function session(){
+  const w=winter(),cl=clashes(),apDays=new Set(),t=iso(today());
+  for(const[,ids]of ORD)for(const id of ids){const e=byId(id);if(st(id).s!=='done')e.ap.forEach(x=>apDays.add(x))}
+  const MN=['Gennaio','Febbraio'];let h='';
+  for(let m=0;m<2;m++){
+    h+=`<h3 class="mh">${MN[m]} 2027</h3><div class="cal">`+['lun','mar','mer','gio','ven'].map(x=>`<div class="wd">${x}</div>`).join('');
+    const first=new Date(2027,m,1),lead=(first.getDay()+6)%7;for(let i=0;i<Math.min(lead,5);i++)h+='<div></div>';
+    for(let d=first;d.getMonth()===m;d=add(d,1)){const g=d.getDay();if(!g||g===6)continue;const k=iso(d),ex=cl[k]||[],off=k<WIN_START||k>WIN_END;
+      h+=`<div class="day ${off?'off':''} ${apDays.has(k)?'ap':''} ${ex.length>1?'x':''} ${k===t?'today':''}" title="${fmtD(d)}"><span class="n">${d.getDate()}</span>${ex.map(e=>`<i class="${st(e.id).s==='book'?'b':''}">${esc(e.sh)}</i>`).join('')}</div>`}
+    h+='</div>'}
+  document.getElementById('cal').innerHTML=h;
+  const al=Object.entries(cl).filter(([,v])=>v.length>1).map(([k,v])=>`<p class="alert">${fmt(k)}: ${v.map(e=>esc(e.sh)).join(' e ')} lo stesso giorno. Spostane uno in "Scegli gli appelli".</p>`);
+  document.getElementById('alerts').innerHTML=al.join('');
+  let s='',prev=null;
+  w.forEach((e,i)=>{const d=pd(when(e));
+    if(prev){const g=diff(prev,d)-1;if(g>=0&&when(e)!==iso(prev))s+=`<li class="gap ${g<4?'tight':''}">${g===0?'Nessun giorno libero':g===1?'1 giorno libero':g+' giorni liberi'} prima di ${esc(e.sh)}</li>`}
+    const from=prev?add(prev,1):today(),to=add(d,-1),nd=diff(from,to)+1;
+    s+=`<li><div class="dt"><b>${d.getDate()}</b><span>${GG[d.getDay()]} ${MES[d.getMonth()]}</span></div><div><h3>${esc(e.n)}</h3><p>${esc(e.ty)} · ${e.c} CFU${st(e.id).s==='book'?' · prenotato':''}</p><p>${nd>0?`Studio: ${fmtD(from)} – ${fmtD(to)}, ${nd} giorni`:'Nessun giorno di studio dedicato: è subito dopo l\'esame precedente'}</p></div></li>`;
+    prev=d});
+  document.getElementById('seq').innerHTML=s||'<li><div></div><p>Nessun esame scelto per gennaio–febbraio.</p></li>';
+  document.getElementById('sessTot').textContent=w.length?`Hai in programma ${w.length} esami, ${w.reduce((a,e)=>a+e.c,0)} CFU.`:'';
+  const later=ORD.flatMap(([,ids])=>ids).map(byId).filter(e=>st(e.id).s!=='done'&&choice(e)==='EST'),tbd=ORD.flatMap(([,ids])=>ids).map(byId).filter(e=>st(e.id).s!=='done'&&!choice(e));
+  document.getElementById('later').innerHTML=(later.length?`<b>Più avanti:</b> ${later.map(e=>esc(e.sh)).join(', ')}. `:'')+(tbd.length?`<b>Da decidere:</b> ${tbd.map(e=>esc(e.sh)).join(', ')}.`:'');
+}
+const chips=e=>{const c=choice(e),o=st(e.id);let h=`<div class="chips" role="group" aria-label="Appello di ${esc(e.n)}">`;
+  e.ap.forEach((x,i)=>{const on=c===x,rec=x===e.p;h+=`<button type="button" class="chip ${on?'on':''} ${rec?'rec':''}" data-pick="${e.id}" data-v="${x}" aria-pressed="${on}"><b>${fmt(x)}</b><small>${i+1}° appello${rec?' · consigliato':''}</small></button>`});
+  h+=`<button type="button" class="chip ${c==='EST'?'on':''} ${e.p==='EST'?'rec':''}" data-pick="${e.id}" data-v="EST" aria-pressed="${c==='EST'}"><b>Più avanti</b><small>estate o settembre${e.p==='EST'?' · consigliato':''}</small></button>`;
+  if(!e.p)h+=`<button type="button" class="chip ${!c?'on':''}" data-pick="${e.id}" data-v="" aria-pressed="${!c}"><b>Da decidere</b><small>nessuna data</small></button>`;
+  h+='</div>';
+  if(o.d&&o.d!=='EST'&&!e.ap.includes(o.d))h+=`<p class="out">La data salvata (${fmt(o.d)}) non è un appello di questo esame: toccane uno.</p>`;
+  const cl=clashes(),w=when(e);if(w&&cl[w]&&cl[w].length>1)h+=`<p class="out">Lo stesso giorno hai anche ${cl[w].filter(x=>x!==e).map(x=>esc(x.sh)).join(' e ')}.</p>`;
+  if(mine(e)&&e.p)h+=`<p class="mine">Hai cambiato il mio consiglio (${e.p==='EST'?'estate o settembre':fmt(e.p)}).</p>`;
+  return h};
+function pick(){
+  document.getElementById('pick').innerHTML=ORD.map(([t,ids])=>`<h3 class="yh">${t}</h3>`+ids.map(id=>{const e=byId(id),o=st(id);
+    if(o.s==='done')return `<div class="ex"><h3>${esc(e.n)}</h3><p class="meta">Superato${o.v?' con '+esc(o.v==='30L'?'30 e lode':o.v):''}</p></div>`;
+    return `<div class="ex"><h3>${esc(e.n)}</h3><p class="meta">${e.c} CFU · ${esc(e.ty)} · lezioni ${esc(e.sem)}</p><p class="note">${esc(e.note)}</p>${chips(e)}</div>`}).join('')).join('');
+}
+const seg=e=>{const s=st(e.id).s;return `<div class="seg" role="group" aria-label="Stato di ${esc(e.n)}">${['todo','book','done'].map(k=>`<button type="button" data-id="${e.id}" data-s="${k}" aria-pressed="${s===k}">${k==='done'&&isTpv(e)?'Idoneo':lab[k]}</button>`).join('')}</div>`};
+const voto=e=>{const o=st(e.id);if(o.s!=='done'||e.t!=='Esame')return '';return `<label class="f">Voto <select id="v-${e.id}" data-id="${e.id}"><option value="">–</option>${Array.from({length:13},(_,i)=>18+i).map(n=>`<option ${String(n)===o.v?'selected':''}>${n}</option>`).join('')}<option value="30L" ${o.v==='30L'?'selected':''}>30 e lode</option></select></label>`};
+const quando=e=>{const c=choice(e),o=st(e.id);if(o.s==='done')return '';if(c==='EST')return 'estate o settembre 2027';if(c)return fmt(c)+' 2027'+(mine(e)?' · scelta da te':' · consigliato');if(e.per)return e.per+' 2027';if(e.y===3)return 'a.a. 2027/28';return 'data da decidere'};
+const row=e=>{const o=st(e.id),q=quando(e);return `<div class="r ${o.s==='done'?'done':''}"><div><h4>${esc(e.n)}</h4><p class="meta">${esc(e.ty||e.t)}${q?' · '+esc(q):''}${e.y===3&&e.note?' · '+esc(e.note):''}</p></div><div class="cf">${e.c} CFU</div><div class="ctl">${seg(e)}${voto(e)}</div></div>`};
+function libretto(){
+  let g='';const r=e=>{const s=st(e.id).s,w=when(e);return s==='done'?0:s==='book'?1:(w&&w<=WIN_END)?2:3};
+  for(const e of [...E].sort((a,b)=>r(a)-r(b))){const s=st(e.id).s,w=when(e),cl=s==='done'?'d':s==='book'?'b':(w&&w<=WIN_END)?'p':'';for(let i=0;i<e.c;i++)g+=`<div class="cell ${cl}" title="${esc(e.n)}"></div>`}
+  document.getElementById('grid').innerHTML=g;
+  const names={1:'1° anno',2:'2° anno',3:'3° anno · a.a. 2027/28'};
+  document.getElementById('list').innerHTML=[1,2,3].map(y=>{const ex=E.filter(e=>e.y===y),tot=ex.reduce((a,e)=>a+e.c,0),done=ex.filter(e=>st(e.id).s==='done'),ok=done.reduce((a,e)=>a+e.c,0),open=ex.filter(e=>st(e.id).s!=='done');
+    let h=`<h3 class="yh">${names[y]} · ${ok}/${tot} CFU</h3>`;
+    if(y===3)return h+`<details><summary>Mostra i ${ex.length} esami e attività del 3° anno</summary>${ex.map(row).join('')}</details>`;
+    h+=`<div class="rows">${open.map(row).join('')}</div>`;
+    if(done.length)h+=`<details><summary>${done.length} ${done.length===1?'superato':'superati'} · ${ok} CFU</summary>${done.map(row).join('')}</details>`;
+    return h}).join('');
+}
+function semester(){
+  document.getElementById('semCards').innerHTML=['apei','educazione','tpvclin','tpvcogn'].map(byId).map(e=>`<div class="card"><span class="tag ${isTpv(e)?'r':''}">${isTpv(e)?'Tirocinio obbligatorio':'Esame obbligatorio'}</span><h3>${esc(e.n)}</h3><p class="meta">${e.c} CFU · ${esc(e.per)} · ${esc(e.doc)}</p><p class="note">${isTpv(e)?'Idoneità senza voto: segna "Idoneo" quando la ottieni.':'Esame: '+esc(quando(e))+'.'}</p>${isTpv(e)?seg(e):''}</div>`).join('');
+  const est=E.filter(e=>e.ap&&st(e.id).s!=='done'&&choice(e)==='EST');
+  document.getElementById('est').innerHTML=est.length?est.map(e=>`<div class="r"><div><h4>${esc(e.n)}</h4><p class="meta">${esc(e.ty)} · ${mine(e)?'spostato da te':'consigliato'} · date non ancora uscite</p></div><div class="cf">${e.c} CFU</div></div>`).join('')+`<p class="foot">Totale: ${est.reduce((a,e)=>a+e.c,0)} CFU.</p>`:'<p class="foot">Nessun esame rimandato all\'estate.</p>';
+}
+function render(){head();session();pick();semester();libretto()}
+
+let ref=null,dirty=false,timer=null,chain=Promise.resolve();
+const sync=(k,t)=>{const el=document.getElementById('sync');el.className='sync '+k;el.textContent=t};
+function persist(){
+  try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(e){}
+  if(!ref)return;
+  dirty=true;clearTimeout(timer);
+  timer=setTimeout(()=>{const body={saved:JSON.parse(JSON.stringify(saved))};chain=chain.then(()=>ref.set(body)).then(()=>{dirty=false;sync('ok','Salvato sul tuo account: lo ritrovi su iPhone e computer.')},()=>{dirty=false;sync('err','Ultima modifica salvata solo su questo dispositivo.')})},700);
+}
+function change(id,patch){saved[id]={...(saved[id]||{}),...patch};persist();render()}
+document.addEventListener('click',ev=>{
+  const p=ev.target.closest('[data-pick]');if(p){const id=p.dataset.pick;change(id,{d:p.dataset.v});const f=document.querySelector(`[data-pick="${id}"][data-v="${p.dataset.v}"]`);if(f)f.focus({preventScroll:true});return}
+  const b=ev.target.closest('.seg button');if(b){const id=b.dataset.id;change(id,{s:b.dataset.s});const f=document.querySelector(`.seg button[data-id="${id}"][data-s="${b.dataset.s}"]`);if(f)f.focus({preventScroll:true})}
+});
+document.addEventListener('change',ev=>{const t=ev.target;if(t.tagName==='SELECT'&&t.dataset.id)change(t.dataset.id,{v:t.value})});
+let armed=false;
+document.getElementById('reset').addEventListener('click',()=>{const m=document.getElementById('resetMsg');if(!armed){armed=true;m.textContent='Premi di nuovo per cancellare stati, date e voti inseriti.';setTimeout(()=>{armed=false;m.textContent=''},4000);return}saved={};armed=false;m.textContent='Piano ripristinato.';persist();render()});
+render();
+(async()=>{
+  if(!(window.claude&&window.claude.use)){sync('','Salvato solo su questo dispositivo.');return}
+  const db=await window.claude.use('db'),u=await window.claude.use('user'),uid=u?await u.id():null;
+  if(!db||!uid){sync('','Salvato solo su questo dispositivo.');return}
+  ref=db.doc('data/users/'+uid+'/libretto');let first=true;
+  const to=setTimeout(()=>sync('err','Salvataggio online non raggiungibile per ora: salvo su questo dispositivo.'),10000);
+  ref.onSnapshot(s=>{
+    if(!s.metadata.fromCache)clearTimeout(to);
+    if(dirty||s.metadata.hasPendingWrites)return;
+    if(s.exists){const d=s.data();if(d&&d.saved&&typeof d.saved==='object'){saved=JSON.parse(JSON.stringify(d.saved));try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(e){}render()}sync('ok','Salvato sul tuo account: lo ritrovi su iPhone e computer.')}
+    else if(!s.metadata.fromCache&&first){first=false;if(Object.keys(saved).length)persist();else sync('ok','Salvato sul tuo account: lo ritrovi su iPhone e computer.')}
+  },()=>{clearTimeout(to);ref=null;sync('','Salvato solo su questo dispositivo.')});
+})().catch(()=>sync('','Salvato solo su questo dispositivo.'));
+}
+</script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})})}</script>
+</body>
+</html>
