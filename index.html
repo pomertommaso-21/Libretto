@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Libretto esami STP</title>
-<meta name="theme-color" content="#1f3a93">
+<meta name="theme-color" content="#f2f4f8">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -12,221 +12,299 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<meta name="claude:search" content="Web app per pianificare gli esami di una laurea triennale in psicologia. Mostra il calendario della sessione invernale con gli esami scelti, il conto alla rovescia al prossimo esame, i giorni di studio tra un esame e l'altro, gli avvisi se due esami cadono lo stesso giorno, il secondo semestre con i tirocini e un libretto con CFU, stati e voti. Per ogni esame si sceglie l'appello toccando un pulsante, con quello consigliato evidenziato; i dati si salvano sull'account.">
+<meta name="claude:search" content="App per pianificare gli esami di una laurea triennale in psicologia, con quattro schede in basso. Sessione: il prossimo esame con un anello che conta i giorni, il pulsante per prenotare, CFU e media, un calendario di gennaio e febbraio con gli esami scelti e gli appelli, e il piano di studio con i giorni liberi tra un esame e l'altro. Appelli: per ogni esame le due date vere da scegliere, con quella consigliata segnata. Semestre: periodi, esami e tirocini del secondo semestre. Libretto: avanzamento per anno, stato e voto di ogni esame. I dati si salvano sull'account.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE everyday: uno strumento di studio personale, chiaro e veloce sul telefono
-   IDEA il libretto universitario e l'agenda della sessione: carta bianca, inchiostro blu, timbro rosso per ciò che incombe
-   PICTURE il calendario della sessione (11 gen – 12 feb, lun–ven) con gli esami scelti scritti sui giorni
-   COLOUR bianco carta, inchiostro blu #1f3a93, vermiglio #d9481f per consigli, scadenze e conflitti, azzurro pallido per i giorni d'appello
-   TYPE Fraunces per date e cifre grandi + Figtree per il testo
-   LAYOUT laptop: calendario a sinistra, sequenza degli esami a destra; telefono: prossimo esame, calendario, sequenza, poi scelta appelli */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1220);--paper:light-dark(#f4f6fb,#161b2e);--ink:light-dark(#14171f,#eef1f8);--mute:light-dark(#5b6275,#a3aac0);--line:light-dark(#dde2ee,#2a3150);--blue:light-dark(#1f3a93,#8ea8ff);--onblue:light-dark(#ffffff,#0e1220);--pale:light-dark(#e3e9f8,#222c4d);--red:light-dark(#d9481f,#ff7a52);--redbg:light-dark(#fde9e2,#3a1f18);--ok:light-dark(#1f7a4d,#5fd39a);--okbg:light-dark(#e3f4ea,#163325)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+   IDEA un'app per iPhone: schede in basso, card bianche su grigio chiaro, un solo accento per ciò che incombe
+   PICTURE il prossimo esame dentro un anello che si chiude avvicinandosi alla data
+   COLOUR grigio chiaro #f2f4f8, card bianche, blu #2348c8 per scelte e azioni, vermiglio #e4572e per il prossimo esame e gli avvisi, verde per ciò che è fatto
+   TYPE Inter, titoli grandi 800 stretti, testo 15-16px
+   LAYOUT una colonna da telefono, larga al massimo 600px anche su computer; quattro schede: Sessione, Appelli, Semestre, Libretto */
+:root{color-scheme:light dark;
+--bg:light-dark(#f2f4f8,#0b0f1a);--card:light-dark(#ffffff,#151b2b);--ink:light-dark(#0f172a,#eef1f8);--mute:light-dark(#64748b,#9aa3b8);--faint:light-dark(#a7b1c2,#556079);
+--line:light-dark(#eef1f5,#222a3d);--fill:light-dark(#eef1f6,#1c2335);--seg:light-dark(#e2e6ee,#1c2335);
+--blue:light-dark(#2348c8,#7f9bff);--bluebg:light-dark(#e6ebfb,#1d2850);--onblue:light-dark(#ffffff,#0b0f1a);--dot:light-dark(#93a8ee,#5a70c0);
+--red:light-dark(#e4572e,#ff7a52);--redbg:light-dark(#fff1eb,#35201a);--redink:light-dark(#c2410c,#ffab8f);--redline:light-dark(#fbd5c2,#5a2c1d);
+--ok:light-dark(#22a05b,#5fd39a);--okbg:light-dark(#ecfdf3,#13301f);--okink:light-dark(#166534,#8fe3b5);
+--gray:light-dark(#f1f5f9,#1f2638);--grayink:light-dark(#475569,#a9b2c6);
+--shadow:light-dark(0 1px 2px rgba(15,23,42,.05),0 1px 2px rgba(0,0,0,.4)),light-dark(0 8px 24px rgba(15,23,42,.06),0 8px 24px rgba(0,0,0,.25))}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
-.band{padding-block:clamp(22px,4vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
-.wrap{max-width:1180px;margin:0 auto}
-h1,h2{font-family:Fraunces,Georgia,serif;letter-spacing:-.02em;line-height:1.05;margin:0}
-h1{font-size:clamp(30px,5vw,44px)}h2{font-size:clamp(26px,3.4vw,34px);margin-bottom:6px}
-.sub{color:var(--mute);margin:6px 0 0}
-button{font-family:inherit}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.app{max-width:600px;margin:0 auto;padding:max(20px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(120px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.eyebrow{margin:6px 4px 0;font-size:14px;font-weight:500;color:var(--mute)}
+h1{margin:0 4px 16px;font-size:34px;font-weight:800;letter-spacing:-.03em;line-height:1.1}
+.sh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:28px 4px 10px;font-size:20px;font-weight:700;letter-spacing:-.02em}
+.lead{margin:-8px 4px 16px;font-size:15px;color:var(--mute)}
+.card{background:var(--card);border-radius:20px;box-shadow:var(--shadow)}
+.pad{padding:16px}
+.pill{flex:none;display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:4px 10px;white-space:nowrap;background:var(--gray);color:var(--grayink);letter-spacing:0}
+.pill.blue{background:var(--bluebg);color:var(--blue)}.pill.red{background:var(--redbg);color:var(--redink)}.pill.ok{background:var(--okbg);color:var(--okink)}
+.small{font-size:13px;color:var(--mute)}
+.segc{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--seg);border-radius:12px;padding:3px;margin-bottom:10px}
+.segc button{border:0;background:none;border-radius:10px;height:36px;font-size:14px;font-weight:600;color:var(--mute);cursor:pointer}
+.segc button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(15,23,42,.14)}
+.list{padding:2px 16px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:10px 0;border-top:1px solid var(--line)}
+.list>.row:first-child,.list>details:first-child>summary{border-top:0}
+.row .nm{margin:0;font-size:15px;font-weight:600;line-height:1.3}
+.row .mt{margin:2px 0 0;font-size:13px;color:var(--mute)}
+.gh{margin:0;padding:12px 16px 4px;font-size:13px;font-weight:600;color:var(--mute)}
+.foot{font-size:13px;color:var(--mute);margin:14px 4px 0}
+.foot a{color:var(--blue)}
+
+/* scheda in basso */
+.tabbar{position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:10;width:min(calc(100% - 28px),440px);border-radius:999px;padding:5px;
+ background:color-mix(in srgb,var(--card) 70%,transparent);backdrop-filter:saturate(1.8) blur(22px);-webkit-backdrop-filter:saturate(1.8) blur(22px);
+ border:1px solid color-mix(in srgb,var(--ink) 9%,transparent);box-shadow:0 12px 32px rgba(15,23,42,.18),0 2px 6px rgba(15,23,42,.08);touch-action:none;user-select:none;-webkit-user-select:none}
+.tabbar .in{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.lens{position:absolute;top:0;bottom:0;left:0;width:25%;border-radius:999px;background:var(--bluebg);transform:translateX(calc(var(--i,0) * 100%));transition:transform .38s cubic-bezier(.3,1.35,.5,1),scale .2s ease,box-shadow .2s ease;pointer-events:none}
+.tabbar.drag .lens{transition:scale .2s ease,box-shadow .2s ease;scale:1.1 1.16;box-shadow:0 6px 18px rgba(35,72,200,.22)}
+.tabbar button{position:relative;z-index:1;border:0;background:none;height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:600;color:var(--mute);cursor:pointer;border-radius:999px;transition:color .2s}
+.tabbar button[aria-selected=true]{color:var(--blue)}
+.tabbar svg{width:23px;height:23px}
+html,body{height:100%;overflow:hidden}
+.pager{position:fixed;inset:0;overflow:hidden}
+.track{display:flex;height:100%;transform:translate3d(calc(var(--i,0) * -100%),0,0);transition:transform .34s cubic-bezier(.2,.8,.2,1);will-change:transform}
+.track.drag{transition:none}
+.pane{flex:0 0 100%;width:100%;height:100%;overflow-x:hidden;overflow-y:auto;touch-action:pan-y;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch}
+
 </style>
 </head>
 <body>
 
 <style>
-.top{background:var(--paper);border-bottom:1px solid var(--line);padding-top:max(22px,env(safe-area-inset-top,0px))}
-.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:8px 20px}
-.next{margin-top:18px;background:var(--redbg);border-radius:16px;padding:16px 18px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px}
-.next .cd{font:700 clamp(36px,6vw,56px)/1 Fraunces,Georgia,serif;color:var(--red);white-space:nowrap}
-.next .nm{font-size:19px;font-weight:700}
-.next .dd{color:var(--mute);font-size:15px;width:100%}
-.stats{display:flex;flex-wrap:wrap;gap:6px 22px;margin:14px 0 0;font-size:15px;color:var(--mute)}
-.stats b{font:700 22px/1 Fraunces,Georgia,serif;color:var(--ink);margin-right:4px}
-.sync{font-size:14px;color:var(--mute);margin:12px 0 0}
-.sync::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mute);margin-right:8px;vertical-align:1px}
+.quote{margin:0 0 12px;padding:14px 16px;display:flex;gap:12px;align-items:flex-start;background:linear-gradient(135deg,var(--bluebg),var(--card) 70%)}
+.quote .qi{flex:none;width:32px;height:32px;border-radius:10px;background:var(--blue);color:var(--onblue);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;line-height:1;padding-top:8px}
+.quote blockquote{margin:0;font-size:16px;font-weight:600;line-height:1.4;letter-spacing:-.01em}
+.quote figcaption{margin-top:4px;font-size:12px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.hero{padding:16px}
+.hero .top{display:flex;align-items:center;gap:16px}
+.ring{position:relative;flex:none;width:92px;height:92px}
+.ring svg{display:block;transform:rotate(-90deg)}
+.ring .v{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.ring .v b{font-size:30px;font-weight:800;letter-spacing:-.03em}
+.ring .v span{font-size:12px;color:var(--mute);margin-top:3px}
+.hero .k{margin:0;font-size:13px;font-weight:600;color:var(--red)}
+.hero .n{margin:2px 0 8px;font-size:20px;font-weight:700;letter-spacing:-.02em;line-height:1.2}
+.chipr{display:flex;flex-wrap:wrap;gap:6px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:50px;margin-top:14px;border:0;border-radius:14px;background:var(--blue);color:var(--onblue);font-size:16px;font-weight:700;text-decoration:none;cursor:pointer}
+.btn.sec{background:var(--bluebg);color:var(--blue)}
+.lnk{display:block;margin:10px auto 0;border:0;background:none;color:var(--blue);font-size:14px;font-weight:600;cursor:pointer;padding:6px 10px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.tile{padding:14px 12px 12px}
+.tile .ic{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:10px}
+.tile b{display:block;font-size:24px;font-weight:800;letter-spacing:-.03em;line-height:1}
+.tile b small{font-size:13px;font-weight:600;color:var(--faint);letter-spacing:0}
+.tile span{display:block;font-size:13px;color:var(--mute);margin-top:4px;line-height:1.25}
+.sync{font-size:13px;color:var(--mute);margin:12px 4px 0;display:flex;align-items:center;gap:8px}
+.sync::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:var(--faint)}
 .sync.ok::before{background:var(--ok)}.sync.err::before{background:var(--red)}
-.nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-.nav .in{display:flex;gap:6px;overflow-x:auto;padding:8px max(5vw,16px);max-width:1280px;margin:0 auto;scrollbar-width:none}
-.nav a{flex:none;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;padding:10px 14px;border-radius:999px;border:1px solid var(--line)}
-.nav a:hover{border-color:var(--blue);color:var(--blue)}
+
+.cal{padding:12px 8px 8px}
+.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center}
+.wk.h{font-size:12px;font-weight:600;color:var(--faint);margin-bottom:4px}
+.dd{border:0;background:none;padding:0;height:48px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;cursor:pointer}
+.dd .c{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:600;color:var(--ink);border:2px solid transparent}
+.dd .p{width:5px;height:5px;border-radius:50%}
+.dd.ap .p{background:var(--dot)}
+.dd.off .c{color:var(--faint)}
+.dd.today .c{border-color:var(--ink)}
+.dd.sel .c{background:var(--fill)}
+.dd.ex .c{background:var(--blue);color:var(--onblue);font-weight:800}
+.dd.ex.nx .c{background:var(--red);color:#fff}
+.dd.x .c{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--red)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:10px 4px 0;font-size:13px;color:var(--mute)}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:50%;background:var(--k)}
+.agenda{margin-top:12px;padding:12px 14px;display:flex;gap:12px;align-items:flex-start}
+.agenda .day{flex:none;width:48px;text-align:center}
+.agenda .day p{margin:0;font-size:12px;font-weight:700;color:var(--red);text-transform:uppercase}
+.agenda .day b{display:block;font-size:26px;font-weight:800;letter-spacing:-.03em;line-height:1.05}
+.agenda ul{list-style:none;margin:0;padding:0;flex:1;display:flex;flex-direction:column;gap:8px}
+.agenda li{border-left:3px solid var(--k,var(--line));padding:1px 0 1px 12px}
+.agenda li b{display:block;font-size:15px}
+.agenda li span{font-size:13px;color:var(--mute)}
+.agenda .none{font-size:14px;color:var(--mute);align-self:center}
+
+.seq{padding:16px 16px 2px}
+.st{display:flex;gap:12px}
+.st .rail{display:flex;flex-direction:column;align-items:center;width:42px;flex:none}
+.badge{width:42px;height:46px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--bluebg);color:var(--blue);line-height:1}
+.badge small{font-size:10px;font-weight:700;text-transform:uppercase}
+.badge b{font-size:17px;font-weight:800;margin-top:2px}
+.badge.nx{background:var(--red);color:#fff}
+.badge.bk{background:var(--okbg);color:var(--okink)}
+.st .ln{width:2px;flex:1;background:var(--line);margin:4px 0}
+.st .bd{flex:1;padding-bottom:14px}
+.st h3{margin:3px 0 0;font-size:16px;font-weight:700;line-height:1.25}
+.st .mt{margin:2px 0 0;font-size:13px;color:var(--mute)}
+.gap{margin-top:10px;border-radius:12px;padding:9px 11px;background:var(--g);color:var(--gi)}
+.gap .t{display:flex;justify-content:space-between;gap:10px;font-size:13px;font-weight:600}
+.gap .bar{height:6px;border-radius:3px;background:color-mix(in srgb,var(--gi) 14%,transparent);margin-top:7px;overflow:hidden}
+.gap .bar i{display:block;height:100%;border-radius:3px;background:var(--gb)}
+.gap.good{--g:var(--okbg);--gi:var(--okink);--gb:var(--ok)}
+.gap.mid{--g:var(--bluebg);--gi:var(--blue);--gb:var(--blue)}
+.gap.low{--g:var(--redbg);--gi:var(--redink);--gb:var(--red)}
+.warn{display:flex;gap:10px;align-items:flex-start;background:var(--redbg);border:1px solid var(--redline);color:var(--redink);border-radius:16px;padding:12px 14px;margin-bottom:10px}
+.warn svg{flex:none;margin-top:1px}
+.warn p{margin:0;font-size:14px;font-weight:700}
+.warn span{display:block;font-size:13px;font-weight:500;margin-top:2px}
+.warn button{border:0;background:none;padding:0;margin-top:6px;color:var(--redink);font-size:13px;font-weight:700;text-decoration:underline;cursor:pointer}
+.empty{padding:18px 16px;font-size:15px;color:var(--mute);text-align:center}
+.go{border:0;background:none;width:100%;text-align:left;cursor:pointer}
+.go .ch{color:var(--faint);font-size:14px;white-space:nowrap}
 </style>
-<header class="top band">
-  <div class="wrap">
-    <div class="head"><h1>Libretto esami 2026/27</h1><span class="sub">Scienze e Tecniche Psicologiche · Pavia</span></div>
-    <div id="next" class="next"></div>
-    <p class="stats" id="stats"></p>
-    <p class="sync" id="sync">Salvato su questo dispositivo.</p>
-  </div>
-</header>
-<nav class="nav" aria-label="Sezioni"><div class="in"><a href="#sessione">Sessione</a><a href="#appelli">Scegli gli appelli</a><a href="#semestre">2° semestre</a><a href="#estate">Estate</a><a href="#libretto">Libretto</a></div></nav>
+<main class="pager" id="pager"><div class="track" id="track">
+
+<section class="pane" data-screen="sessione" aria-labelledby="t-sessione"><div class="app">
+  <p class="eyebrow">Inverno 2027 · 11 gen – 12 feb</p>
+  <h1 id="t-sessione">Sessione</h1>
+  <figure class="card quote" id="quote"></figure>
+  <div class="card hero" id="hero"></div>
+  <div class="tiles" id="tiles"></div>
+  <p class="sync" id="sync">Salvato su questo dispositivo.</p>
+
+  <h2 class="sh">Calendario</h2>
+  <div class="segc" id="monthSeg" role="group" aria-label="Mese"></div>
+  <div class="card cal" id="cal" aria-label="Calendario della sessione"></div>
+  <div class="legend"><span><i style="--k:var(--red)"></i>Prossimo esame</span><span><i style="--k:var(--blue)"></i>Esame scelto</span><span><i style="--k:var(--dot);width:6px;height:6px"></i>Appello</span></div>
+  <div class="card agenda" id="agenda" aria-live="polite"></div>
+
+  <h2 class="sh">Piano di studio <span class="pill blue" id="sessTot"></span></h2>
+  <div id="alerts"></div>
+  <div class="card seq" id="seq"></div>
+  <div class="card list" id="later" style="margin-top:12px"></div>
+</div></section>
 
 <style>
-.sess{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(20px,4vw,44px);align-items:start;margin-top:18px}
-.cal{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
-.cal .wd{font-size:13px;color:var(--mute);font-weight:600;padding:0 4px 2px}
-.day{min-height:84px;border:1px solid var(--line);border-radius:10px;padding:6px;display:flex;flex-direction:column;gap:3px;background:var(--bg)}
-.day .n{font:700 18px/1 Fraunces,Georgia,serif;color:var(--mute)}
-.day .n small{font:600 12px Figtree,sans-serif;margin-left:4px}
-.day.ap{background:var(--pale)}
-.day.off{background:none;border-style:dashed;min-height:44px}
-.day.off .n{font-size:14px;opacity:.6}
-.mh{font:700 20px/1.1 Fraunces,Georgia,serif;margin:0 0 8px}
-.cal+.mh{margin-top:20px}
-.day.ap .n{color:var(--ink)}
-.day.today{border-color:var(--ink)}
-.day.x{border:2px solid var(--red)}
-.day i{font-style:normal;font-size:13px;font-weight:700;line-height:1.15;background:var(--blue);color:var(--onblue);border-radius:6px;padding:3px 5px;overflow-wrap:anywhere}
-.day i.b{background:var(--red);color:#fff}
-.cleg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--mute);margin-top:10px}
-.cleg span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--k)}
-.seq{list-style:none;margin:0;padding:0}
-.seq li{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;padding:12px 0;border-top:1px solid var(--line)}
-.seq .dt{font-family:Fraunces,Georgia,serif;line-height:1}
-.seq .dt b{display:block;font-size:34px;color:var(--blue)}
-.seq .dt span{font-size:14px;color:var(--mute);white-space:nowrap}
-.seq h3{margin:0;font-size:18px;line-height:1.25}
-.seq p{margin:2px 0 0;font-size:15px;color:var(--mute)}
-.seq .gap{display:block;border:0;padding:4px 0 4px 78px;font-size:14px;color:var(--ok);font-weight:600}
-.seq .gap.tight{color:var(--red)}
-.alert{background:var(--redbg);color:var(--red);border-radius:12px;padding:10px 14px;font-weight:600;font-size:15px;margin:0 0 12px}
-.later{font-size:15px;color:var(--mute);margin:14px 0 0}
-.later b{color:var(--ink)}
-@media(max-width:760px){.sess{grid-template-columns:1fr}.day{min-height:70px;padding:4px}.day i{font-size:12px;padding:2px 4px}}
+.ex{padding:14px;margin-bottom:12px}
+.ex .hd{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.ex h3{margin:0;font-size:16px;font-weight:700;line-height:1.25}
+.ex .hd span{flex:none;font-size:13px;color:var(--mute)}
+.ex .nt{margin:4px 0 12px;font-size:13px;color:var(--mute)}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.opt{position:relative;height:74px;border:0;border-radius:14px;background:var(--fill);color:var(--ink);display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;padding:0 12px 10px;cursor:pointer;text-align:left}
+.opt small{font-size:12px;font-weight:600;opacity:.75}
+.opt b{font-size:20px;font-weight:800;letter-spacing:-.02em;line-height:1.15}
+.opt .tg{position:absolute;top:8px;left:10px;font-size:10px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;border-radius:6px;padding:2px 6px;background:var(--bluebg);color:var(--blue)}
+.opt[aria-pressed=true]{background:var(--blue);color:var(--onblue)}
+.opt[aria-pressed=true] .tg{background:color-mix(in srgb,var(--onblue) 22%,transparent);color:var(--onblue)}
+.more{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.mo{border:0;border-radius:999px;background:var(--fill);color:var(--mute);font-size:13px;font-weight:600;padding:8px 12px;min-height:36px;cursor:pointer}
+.mo[aria-pressed=true]{background:var(--blue);color:var(--onblue)}
+.mo em{font-style:normal;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;margin-left:6px;opacity:.85}
+.msg{margin:10px 0 0;font-size:13px;font-weight:600;color:var(--redink)}
+.msg.m{color:var(--mute);font-weight:500}
+.ex.done{display:flex;justify-content:space-between;align-items:center;gap:10px}
 </style>
-<section class="band" id="sessione">
-  <div class="wrap">
-    <h2>La tua sessione invernale</h2>
-    <p class="sub">11 gennaio – 12 febbraio 2027. In azzurro i giorni con almeno un appello dei tuoi esami. <span id="sessTot"></span></p>
-    <div class="sess">
-      <div>
-        <div id="cal" aria-label="Calendario di gennaio e febbraio 2027"></div>
-        <div class="cleg"><span style="--k:var(--blue)">Esame scelto</span><span style="--k:var(--red)">Prenotato</span><span style="--k:var(--pale)">Giorno d'appello</span></div>
-        <p class="cleg" style="margin-top:4px">I giorni tratteggiati sono fuori dalla sessione (prima dell'11 gennaio e dopo il 12 febbraio).</p>
-      </div>
-      <div>
-        <div id="alerts"></div>
-        <ol class="seq" id="seq"></ol>
-        <p class="later" id="later"></p>
-      </div>
-    </div>
-  </div>
-</section>
+<section class="pane" data-screen="appelli" aria-labelledby="t-appelli"><div class="app">
+  <p class="eyebrow">Date vere da MyUnipv</p>
+  <h1 id="t-appelli">Appelli</h1>
+  <p class="lead">Tocca la data che vuoi. "Consigliato" è il mio suggerimento, in blu pieno c'è la tua scelta.</p>
+  <div id="pick"></div>
+</div></section>
 
 <style>
-.alt{background:var(--paper);border-block:1px solid var(--line)}
-.ex{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:10px}
-.ex h3{margin:0;font-size:18px;line-height:1.25}
-.meta{color:var(--mute);font-size:14px;margin:2px 0 6px}
-.note{font-size:15px;margin:0 0 10px}
-.yh{font:700 22px/1.1 Fraunces,Georgia,serif;margin:26px 0 2px;padding-bottom:8px;border-bottom:2px solid var(--ink)}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{display:flex;flex-direction:column;align-items:flex-start;gap:1px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:8px 12px;min-height:48px;cursor:pointer;text-align:left}
-.chip b{font-size:16px;white-space:nowrap}
-.chip small{font-size:13px;color:var(--mute)}
-.chip.rec{border-color:var(--red)}
-.chip.rec small{color:var(--red);font-weight:600}
-.chip.on{background:var(--blue);border-color:var(--blue);color:var(--onblue)}
-.chip.on small{color:inherit;opacity:.85}
-.out{font-size:14px;color:var(--red);font-weight:600;margin:8px 0 0}
-.mine{font-size:14px;color:var(--mute);margin:8px 0 0}
+.per{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.per div{padding:12px}
+.per small{display:block;font-size:12px;font-weight:600;color:var(--mute)}
+.per b{display:block;font-size:15px;font-weight:700;line-height:1.25;margin-top:3px}
+.cf{flex:none;width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;background:var(--bluebg);color:var(--blue)}
+.cf.r{background:var(--redbg);color:var(--redink)}
+.row .tx{flex:1}
+.tpvb{border:0;cursor:pointer}
+details.info{margin-top:12px}
+details.info summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:14px 16px;font-weight:700;font-size:15px}
+details.info summary::-webkit-details-marker{display:none}
+details.info summary::after{content:"›";color:var(--faint);font-size:20px;transition:transform .2s}
+details.info[open] summary::after{transform:rotate(90deg)}
+details.info ul{margin:0;padding:0 16px 14px 34px;font-size:14px;color:var(--mute)}
+details.info li{margin:6px 0}
+details.info li b{color:var(--ink)}
 </style>
-<section class="band alt" id="appelli">
-  <div class="wrap">
-    <h2>Scegli gli appelli</h2>
-    <p class="sub">Le date vere dei 9 esami aperti su MyUnipv, nello stesso ordine del foglio. Tocca l'appello che vuoi: quello col bordo rosso è il mio consiglio, quello pieno in blu è la tua scelta.</p>
-    <div id="pick"></div>
+<section class="pane" data-screen="semestre" aria-labelledby="t-semestre"><div class="app">
+  <p class="eyebrow">Marzo – luglio 2027</p>
+  <h1 id="t-semestre">2° semestre</h1>
+  <div class="per">
+    <div class="card"><small>Lezioni</small><b>1 mar – 21 mag</b></div>
+    <div class="card"><small>TPV</small><b>22 feb – 4 giu</b></div>
+    <div class="card"><small>Estate</small><b>7 giu – 23 lug</b></div>
   </div>
-</section>
+  <p class="foot">Pausa dal 25 al 30 marzo per lezioni e TPV, e il 2 giugno per i TPV.</p>
+  <div class="card" style="margin-top:14px"><p class="gh">Esami</p><div class="list" id="semEx"></div></div>
+  <div class="card" style="margin-top:12px"><p class="gh">Tirocini · frequenza obbligatoria</p><div class="list" id="semTpv"></div></div>
+  <details class="card info">
+    <summary>Come funzionano i TPV</summary>
+    <ul>
+      <li><b>Niente esame con voto:</b> finisce con un giudizio di idoneità, verbalizzato dal docente.</li>
+      <li><b>50 ore per 2 CFU:</b> 12 in aula in presenza, 12 online di esercitazione, 10 online supervisionate, 16 di studio.</li>
+      <li><b>Frequenza in aula al 100%:</b> 6 gruppi in ordine alfabetico, lezioni di 2 ore a settimane alterne.</li>
+      <li><b>Assenze:</b> recupero in un altro gruppo solo per motivi di salute con certificato, avvisando il docente prima.</li>
+      <li><b>Senza idoneità</b> si rifrequenta tutto il TPV l'anno dopo.</li>
+    </ul>
+  </details>
+  <h2 class="sh">Estate e settembre <span class="pill" id="estTot"></span></h2>
+  <p class="lead" style="margin-top:-4px">Estate 7 giugno – 23 luglio, settembre 30 agosto – 17 settembre. Le date non sono ancora uscite.</p>
+  <div class="card list" id="est"></div>
+</div></section>
 
 <style>
-.per{display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:10px;margin:16px 0 18px}
-.per div{border:1px solid var(--line);border-radius:12px;padding:12px 14px}
-.per b{display:block;font:700 22px/1.1 Fraunces,Georgia,serif;color:var(--blue)}
-.per span{font-size:15px;color:var(--mute)}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(17em,1fr));gap:12px}
-.card{border:1px solid var(--line);border-radius:14px;padding:16px}
-.card h3{margin:6px 0 2px;font-size:18px;line-height:1.25}
-.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 8px;border-radius:6px;background:var(--paper);color:var(--mute)}
-.tag.r{background:var(--redbg);color:var(--red)}
-.tpv{margin-top:18px;border:1px solid var(--line);border-radius:14px;padding:16px 18px}
-.tpv h3{margin:0 0 8px;font-size:19px}
-.tpv ul{margin:0;padding-left:18px}.tpv li{margin:4px 0}
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--bg)}
-.seg button{font-weight:600;font-size:14px;border:0;background:none;color:var(--mute);padding:8px 12px;border-radius:999px;cursor:pointer;min-height:38px}
-.seg button[aria-pressed=true][data-s=todo]{background:var(--line);color:var(--ink)}
-.seg button[aria-pressed=true][data-s=book]{background:var(--red);color:#fff}
-.seg button[aria-pressed=true][data-s=done]{background:var(--blue);color:var(--onblue)}
+.sum{padding:16px;display:flex;flex-direction:column;gap:12px}
+.sum .tot{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.sum .tot b{font-size:30px;font-weight:800;letter-spacing:-.03em}
+.sum .tot b small{font-size:15px;font-weight:600;color:var(--faint);letter-spacing:0}
+.yr .l{display:flex;justify-content:space-between;gap:10px;font-size:13px;font-weight:600;margin-bottom:6px}
+.yr .l span{color:var(--mute);font-weight:500}
+.yr .b{height:8px;border-radius:4px;background:var(--fill);overflow:hidden;display:flex}
+.yr .b i{display:block;height:100%}
+.lg{display:flex;gap:14px;font-size:12px;color:var(--mute)}
+.lg span{display:flex;align-items:center;gap:5px}
+.lg i{width:10px;height:10px;border-radius:3px;background:var(--k)}
+.ent{border-top:1px solid var(--line)}
+.ent summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:58px;padding:10px 0}
+.ent summary::-webkit-details-marker{display:none}
+.ent .nm{margin:0;font-size:15px;font-weight:600;line-height:1.3}
+.ent .mt{margin:2px 0 0;font-size:13px;color:var(--mute)}
+.ent .body{padding:2px 0 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.ent[open] summary .pill{outline:2px solid var(--line)}
+.seg3{display:inline-grid;grid-auto-flow:column;background:var(--seg);border-radius:10px;padding:3px}
+.seg3 button{border:0;background:none;border-radius:8px;height:34px;padding:0 12px;font-size:13px;font-weight:600;color:var(--mute);cursor:pointer}
+.seg3 button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(15,23,42,.14)}
+.seg3 button[aria-pressed=true][data-s=book]{background:var(--red);color:#fff}
+.seg3 button[aria-pressed=true][data-s=done]{background:var(--ok);color:#fff}
+label.f{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--mute)}
+select{font:600 15px Inter,system-ui,sans-serif;color:var(--ink);background:var(--fill);border:0;border-radius:10px;padding:7px 10px;min-height:38px}
+.reset{display:block;margin:22px auto 0;border:0;background:var(--card);color:var(--redink);box-shadow:var(--shadow);border-radius:14px;padding:12px 18px;font-size:14px;font-weight:600;cursor:pointer;min-height:46px}
+#resetMsg{display:block;text-align:center}
 </style>
-<section class="band" id="semestre">
-  <div class="wrap">
-    <h2>2° semestre</h2>
-    <p class="sub">Due esami da 9 CFU e due tirocini a frequenza obbligatoria.</p>
-    <div class="per">
-      <div><b>1 mar – 21 mag</b><span>Lezioni dei corsi da 9 CFU · pausa 25–30 marzo</span></div>
-      <div><b>22 feb – 4 giu</b><span>Incontri TPV · pausa 25–30 marzo e 2 giugno</span></div>
-      <div><b>7 giu – 23 lug</b><span>Sessione estiva, 3 appelli</span></div>
-    </div>
-    <div class="cards" id="semCards"></div>
-    <div class="tpv">
-      <h3>Come funzionano i due TPV</h3>
-      <ul>
-        <li><b>Niente esame con voto:</b> finisce con un giudizio di idoneità, verbalizzato dal docente.</li>
-        <li><b>50 ore per 2 CFU:</b> 12 in aula in presenza, 12 online di esercitazione, 10 online supervisionate, 16 di studio.</li>
-        <li><b>Frequenza in aula al 100%:</b> 6 gruppi in ordine alfabetico, lezioni di 2 ore a settimane alterne.</li>
-        <li><b>Assenze:</b> recupero in un altro gruppo solo per motivi di salute con certificato, avvisando il docente prima.</li>
-        <li><b>Senza idoneità</b> si rifrequenta tutto il TPV l'anno dopo.</li>
-      </ul>
-    </div>
-  </div>
-</section>
+<section class="pane" data-screen="libretto" aria-labelledby="t-libretto"><div class="app">
+  <p class="eyebrow">Scienze e Tecniche Psicologiche · Pavia</p>
+  <h1 id="t-libretto">Libretto</h1>
+  <div class="card sum" id="sum"></div>
+  <div class="segc" id="yearSeg" role="group" aria-label="Anno" style="margin-top:14px"></div>
+  <p class="foot" style="margin:-2px 4px 10px">Tocca un esame per cambiarne lo stato o scrivere il voto.</p>
+  <div class="card list" id="list"></div>
+  <button class="reset" id="reset" type="button">Ripristina il piano iniziale</button>
+  <p class="foot" id="resetMsg"></p>
+  <p class="foot">Del 1° anno ho considerato superati tutti gli esami tranne Psicologia dinamica e Psicometria: se non è così, cambia lo stato qui sopra.</p>
+  <p class="foot">Date degli appelli invernali: MyUnipv, 7 dicembre 2026. Fonti: <a href="https://stp.cdl.unipv.it/it/studiare/calendario-didattico">calendario didattico</a> · <a href="https://stp.cdl.unipv.it/it/studiare/tirocinio-pratico-valutativo-tpv-descrizione-e-regole">regole TPV</a> · <a href="https://unipv.unifind.cineca.it/resource/cds/8414">insegnamenti e semestri</a></p>
+</div></section>
 
-<style>
-.rows{margin-top:12px}
-.r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;padding:12px 0;border-top:1px solid var(--line)}
-.r h4{margin:0;font-size:17px;font-weight:600;line-height:1.3}
-.r .cf{font:700 20px/1 Fraunces,Georgia,serif;color:var(--blue);white-space:nowrap;text-align:right}
-.r .ctl{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.r.done h4{color:var(--mute)}
-details{margin-top:10px;border-top:1px solid var(--line)}
-summary{cursor:pointer;font-weight:600;padding:12px 0;min-height:44px;color:var(--blue)}
-.grid{display:grid;grid-template-columns:repeat(30,minmax(0,1fr));gap:2px;margin-top:8px}
-.cell{aspect-ratio:1;border-radius:2px;background:var(--line)}
-.cell.d{background:var(--blue)}.cell.b{background:var(--red)}.cell.p{background:light-dark(#9fb4e8,#3a4d8f)}
-.gl{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--mute);margin:8px 0 0}
-.gl span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--k)}
-label.f{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--mute)}
-select{font:16px Figtree,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:7px 10px;min-height:40px}
-.foot{font-size:14px;color:var(--mute)}
-.foot a{color:var(--blue)}
-.reset{font-weight:600;font-size:14px;border:1px solid var(--line);background:var(--bg);color:var(--mute);border-radius:999px;padding:10px 14px;cursor:pointer;min-height:44px}
-@media(max-width:520px){.grid{grid-template-columns:repeat(20,minmax(0,1fr))}}
-</style>
-<section class="band alt" id="estate">
-  <div class="wrap">
-    <h2>Estate e settembre</h2>
-    <p class="sub">Sessione estiva 7 giugno – 23 luglio, settembre 30 agosto – 17 settembre. Le date di questi appelli non sono ancora uscite.</p>
-    <div class="rows" id="est"></div>
-  </div>
-</section>
+</div></main>
 
-<section class="band" id="libretto">
-  <div class="wrap">
-    <h2>Libretto</h2>
-    <p class="sub">Una casella per ogni CFU. Segna gli esami superati e il voto: conteggi e media si aggiornano da soli.</p>
-    <div class="grid" id="grid"></div>
-    <div class="gl"><span style="--k:var(--blue)">Superato</span><span style="--k:var(--red)">Prenotato</span><span style="--k:light-dark(#9fb4e8,#3a4d8f)">Scelto per gen–feb</span><span style="--k:var(--line)">Da fare</span></div>
-    <div id="list"></div>
-    <p style="margin-top:22px"><button class="reset" id="reset" type="button">Ripristina il piano iniziale</button> <span class="foot" id="resetMsg"></span></p>
-    <p class="foot">Del 1° anno ho considerato superati tutti gli esami tranne Psicologia dinamica e Psicometria: se non è così, cambia lo stato qui sopra.</p>
-    <p class="foot">Date degli appelli invernali: MyUnipv, 7 dicembre 2026. Fonti: <a href="https://stp.cdl.unipv.it/it/studiare/calendario-didattico">calendario didattico</a> · <a href="https://stp.cdl.unipv.it/it/studiare/tirocinio-pratico-valutativo-tpv-descrizione-e-regole">regole TPV</a> · <a href="https://unipv.unifind.cineca.it/resource/cds/8414">insegnamenti e semestri</a></p>
-  </div>
-</section>
+<nav class="tabbar" aria-label="Schede"><div class="in" id="tabin" role="tablist"><div class="lens" aria-hidden="true"></div>
+  <button type="button" role="tab" data-tab="sessione" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Sessione</button>
+  <button type="button" role="tab" data-tab="appelli" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>Appelli</button>
+  <button type="button" role="tab" data-tab="semestre" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2z"/><path d="M8 7h6M8 11h6"/></svg>Semestre</button>
+  <button type="button" role="tab" data-tab="libretto" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M6 10.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-5.5"/></svg>Libretto</button>
+</div></nav>
 
 <script>
 {
@@ -282,79 +360,147 @@ const isTpv=e=>e.t==='TPV';
 const lab={todo:'Da fare',book:'Prenotato',done:'Superato'};
 const winter=()=>E.filter(e=>st(e.id).s!=='done'&&when(e)&&when(e)>=WIN_START&&when(e)<=WIN_END).sort((a,b)=>when(a)<when(b)?-1:when(a)>when(b)?1:0);
 const clashes=()=>{const m={};for(const e of winter()){(m[when(e)]=m[when(e)]||[]).push(e)}return m};
+const MYUNIPV='https://unipv.esse3.cineca.it/Home.do';
+const MESL=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
+const TABS=['sessione','appelli','semestre','libretto'],TABKEY='libretto-tab';
+const view={tab:'sessione',month:null,day:null,year:null,open:new Set()};
+const ordered=()=>ORD.flatMap(([,ids])=>ids).map(byId);
+const nextExam=()=>E.filter(e=>st(e.id).s!=='done'&&when(e)&&pd(when(e))>=today()).sort((a,b)=>when(a)<when(b)?-1:1)[0];
+const ico={
+  warn:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v4M12 17.5v.5"/></svg>',
+  up:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>',
+  star:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/></svg>',
+  out:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>'
+};
+const ring=(size,stroke,frac,color)=>{const r=(size-stroke)/2,c=2*Math.PI*r,f=Math.max(0,Math.min(1,frac));
+  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true"><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="color-mix(in srgb,${color} 16%,transparent)" stroke-width="${stroke}"/><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${color}" stroke-width="${stroke}" stroke-linecap="round" stroke-dasharray="${(c*f).toFixed(1)} ${c.toFixed(1)}"/></svg>`};
+const status=e=>{const o=st(e.id),c=choice(e);
+  if(o.s==='done')return isTpv(e)?['Idoneo','ok']:[o.v?'Superato · '+(o.v==='30L'?'30 e lode':o.v):'Superato','ok'];
+  if(o.s==='book')return['Prenotato','red'];
+  if(when(e))return['Pianificato','blue'];
+  if(c==='EST')return['Estate','gray'];
+  return['Da fare','gray']};
+const pill=e=>{const[t,k]=status(e);return `<span class="pill ${k==='gray'?'':k}">${esc(t)}</span>`};
 
-function head(){
-  let got=0,win=0,miss=0,sum=0,cf=0;
-  for(const e of E){const o=st(e.id);if(o.s==='done'){got+=e.c;if(e.t==='Esame'&&o.v){sum+=(o.v==='30L'?30:+o.v)*e.c;cf+=e.c}}else miss++}
+const FRASI=["Un capitolo oggi vale più di tre domani.", "Non devi sapere tutto stasera: devi sapere un po' di più di ieri.", "La costanza batte il talento quando il talento non studia.", "Ogni pagina che chiudi è una pagina in meno all'esame.", "Inizia con dieci minuti. Il resto viene da sé.", "Il prof non cerca la perfezione: cerca chi ha capito. Capisci, non imparare a memoria.", "Oggi studi tu, il giorno dell'esame ringrazierai te stesso.", "Stanco va bene. Fermo no.", "Spiega un concetto ad alta voce: se lo sai dire, lo sai.", "Un esame alla volta, un giorno alla volta.", "I CFU non si accumulano da soli, ma si accumulano.", "La motivazione va e viene. L'abitudine resta.", "Fai una pausa, bevi acqua, poi un altro paragrafo.", "Non confrontarti con gli altri: confrontati con te di una settimana fa.", "Il difficile di oggi è il facile della prossima sessione.", "Chiudi i social per un'ora. Il mondo ti aspetta.", "Ripassare non è perdere tempo: è fissare quello che hai già conquistato.", "Anche i grandi psicologi hanno iniziato da un manuale aperto sulla scrivania.", "Una mappa fatta da te vale più di dieci riassunti di altri.", "Il voto conta, ma conta di più quello che ti porti via.", "Se oggi va storto, domani si ricomincia. Non si butta via niente.", "Studia come se dovessi spiegarlo a un amico.", "Piccoli passi ogni giorno fanno una laurea.", "L'ansia è energia: usala per un'altra ripetizione.", "Oggi un obiettivo solo, chiaro, fattibile. E poi festeggia.", "Il miglior momento per iniziare era ieri. Il secondo è adesso.", "Non è tardi: è il momento giusto per una ripetizione in più.", "La sessione finisce. Quello che impari resta.", "Guarda quanti CFU hai già: il resto della strada la conosci.", "Concentrati su quello che puoi controllare: la prossima ora.", "Dormire bene è parte dello studio, non una pausa dallo studio.", "Ogni domanda a cui sai rispondere è un passo verso il 30.", "Sbagliare una simulazione oggi è vincere all'esame domani.", "Tieni duro: a fine sessione ti guarderai indietro con un sorriso.", "Un caffè, un capitolo, una spunta. Ripeti.", "Non serve essere motivati per iniziare: serve iniziare per essere motivati.", "Sii gentile con te stesso: stai facendo una cosa difficile.", "La fatica di oggi è la libertà dell'estate.", "Leggi, chiudi il libro, ripeti. È lì che si impara.", "Credi nel lavoro che stai facendo: sta funzionando, anche se non lo vedi ancora."];
+function quote(){const t=today(),doy=Math.floor((t-new Date(t.getFullYear(),0,1))/864e5),f=FRASI[(doy+t.getFullYear()*7)%FRASI.length];
+  document.getElementById('quote').innerHTML=`<span class="qi" aria-hidden="true">“</span><div><blockquote>${esc(f)}</blockquote><figcaption>Frase del giorno · ${t.getDate()} ${MESL[t.getMonth()]}</figcaption></div>`}
+function hero(){
+  const nx=nextExam(),el=document.getElementById('hero');
+  if(!nx){el.innerHTML='<p class="k" style="color:var(--mute)">Nessun esame in calendario</p><p class="n">Scegli un appello nella scheda Appelli.</p><button class="btn" type="button" data-goto="appelli">Vai agli appelli</button>';return}
+  const d=pd(when(nx)),n=diff(today(),d),bk=st(nx.id).s==='book';
+  el.innerHTML=`<div class="top"><div class="ring">${ring(92,9,1-Math.min(n,60)/60,'var(--red)')}<div class="v"><b>${n}</b><span>${n===1?'giorno':'giorni'}</span></div></div>
+  <div><p class="k">${n===0?'Esame oggi':n===1?'Esame domani':'Prossimo esame'}</p><p class="n">${esc(nx.n)}</p><div class="chipr"><span class="pill blue">${fmtD(d)}</span><span class="pill">${esc(nx.ty)}</span>${bk?'<span class="pill ok">Prenotato</span>':''}</div></div></div>
+  <a class="btn ${bk?'sec':''}" href="${MYUNIPV}" target="_blank" rel="noopener">${bk?'Apri MyUnipv':'Prenota su MyUnipv'} ${ico.out}</a>
+  <button class="lnk" type="button" data-book="${nx.id}" data-v="${bk?'todo':'book'}">${bk?'Annulla “prenotato”':'Ho già prenotato'}</button>`;
+}
+function tiles(){
+  let got=0,win=0,sum=0,cf=0;
+  for(const e of E){const o=st(e.id);if(o.s==='done'){got+=e.c;if(e.t==='Esame'&&o.v){sum+=(o.v==='30L'?30:+o.v)*e.c;cf+=e.c}}}
   for(const e of winter())win+=e.c;
-  const nx=E.filter(e=>st(e.id).s!=='done'&&when(e)&&pd(when(e))>=today()).sort((a,b)=>when(a)<when(b)?-1:1)[0];
-  const el=document.getElementById('next');
-  if(nx){const d=pd(when(nx)),n=diff(today(),d);el.innerHTML=`<span class="cd">${n===0?'Oggi':n===1?'Domani':'Tra '+n+' giorni'}</span><span class="nm">${esc(nx.n)}</span><span class="dd">${fmtD(d)} ${d.getFullYear()} · ${esc(nx.ty)} · ${st(nx.id).s==='book'?'prenotato':'da prenotare su MyUnipv'}</span>`}
-  else el.innerHTML='<span class="nm">Nessun esame in calendario: scegli un appello qui sotto.</span>';
-  const media=cf?sum/cf:null;
-  document.getElementById('stats').innerHTML=`<span><b>${got}</b>di 180 CFU</span><span><b>${180-got}</b>mancanti · ${miss} attività</span><span><b>${got+win}</b>dopo l'inverno</span><span><b>${media?media.toFixed(2).replace('.',','):'–'}</b>${media?'media · base '+(media*110/30).toFixed(1).replace('.',',')+'/110':'media'}</span>`;
+  const m=cf?sum/cf:null;
+  document.getElementById('tiles').innerHTML=
+   `<div class="card tile"><div class="ic" style="padding:0">${ring(36,5,got/180,'var(--blue)')}</div><b>${got}<small>/180</small></b><span>CFU</span></div>`+
+   `<div class="card tile"><div class="ic" style="background:var(--bluebg);color:var(--blue)">${ico.up}</div><b>${got+win}</b><span>dopo l'inverno</span></div>`+
+   `<div class="card tile"><div class="ic" style="background:var(--redbg);color:var(--red)">${ico.star}</div><b>${m?m.toFixed(2).replace('.',','):'–'}</b><span>${m?'media · '+(m*110/30).toFixed(1).replace('.',',')+'/110':'media'}</span></div>`;
 }
-function session(){
-  const w=winter(),cl=clashes(),apDays=new Set(),t=iso(today());
-  for(const[,ids]of ORD)for(const id of ids){const e=byId(id);if(st(id).s!=='done')e.ap.forEach(x=>apDays.add(x))}
-  const MN=['Gennaio','Febbraio'];let h='';
-  for(let m=0;m<2;m++){
-    h+=`<h3 class="mh">${MN[m]} 2027</h3><div class="cal">`+['lun','mar','mer','gio','ven'].map(x=>`<div class="wd">${x}</div>`).join('');
-    const first=new Date(2027,m,1),lead=(first.getDay()+6)%7;for(let i=0;i<Math.min(lead,5);i++)h+='<div></div>';
-    for(let d=first;d.getMonth()===m;d=add(d,1)){const g=d.getDay();if(!g||g===6)continue;const k=iso(d),ex=cl[k]||[],off=k<WIN_START||k>WIN_END;
-      h+=`<div class="day ${off?'off':''} ${apDays.has(k)?'ap':''} ${ex.length>1?'x':''} ${k===t?'today':''}" title="${fmtD(d)}"><span class="n">${d.getDate()}</span>${ex.map(e=>`<i class="${st(e.id).s==='book'?'b':''}">${esc(e.sh)}</i>`).join('')}</div>`}
-    h+='</div>'}
-  document.getElementById('cal').innerHTML=h;
-  const al=Object.entries(cl).filter(([,v])=>v.length>1).map(([k,v])=>`<p class="alert">${fmt(k)}: ${v.map(e=>esc(e.sh)).join(' e ')} lo stesso giorno. Spostane uno in "Scegli gli appelli".</p>`);
-  document.getElementById('alerts').innerHTML=al.join('');
-  let s='',prev=null;
-  w.forEach((e,i)=>{const d=pd(when(e));
-    if(prev){const g=diff(prev,d)-1;if(g>=0&&when(e)!==iso(prev))s+=`<li class="gap ${g<4?'tight':''}">${g===0?'Nessun giorno libero':g===1?'1 giorno libero':g+' giorni liberi'} prima di ${esc(e.sh)}</li>`}
-    const from=prev?add(prev,1):today(),to=add(d,-1),nd=diff(from,to)+1;
-    s+=`<li><div class="dt"><b>${d.getDate()}</b><span>${GG[d.getDay()]} ${MES[d.getMonth()]}</span></div><div><h3>${esc(e.n)}</h3><p>${esc(e.ty)} · ${e.c} CFU${st(e.id).s==='book'?' · prenotato':''}</p><p>${nd>0?`Studio: ${fmtD(from)} – ${fmtD(to)}, ${nd} giorni`:'Nessun giorno di studio dedicato: è subito dopo l\'esame precedente'}</p></div></li>`;
-    prev=d});
-  document.getElementById('seq').innerHTML=s||'<li><div></div><p>Nessun esame scelto per gennaio–febbraio.</p></li>';
-  document.getElementById('sessTot').textContent=w.length?`Hai in programma ${w.length} esami, ${w.reduce((a,e)=>a+e.c,0)} CFU.`:'';
-  const later=ORD.flatMap(([,ids])=>ids).map(byId).filter(e=>st(e.id).s!=='done'&&choice(e)==='EST'),tbd=ORD.flatMap(([,ids])=>ids).map(byId).filter(e=>st(e.id).s!=='done'&&!choice(e));
-  document.getElementById('later').innerHTML=(later.length?`<b>Più avanti:</b> ${later.map(e=>esc(e.sh)).join(', ')}. `:'')+(tbd.length?`<b>Da decidere:</b> ${tbd.map(e=>esc(e.sh)).join(', ')}.`:'');
+function calendar(){
+  const nx=nextExam(),cl=clashes(),apDays={},t=iso(today());
+  for(const e of ordered())if(st(e.id).s!=='done')e.ap.forEach(x=>(apDays[x]=apDays[x]||[]).push(e));
+  if(view.month===null){const w=nx?pd(when(nx)):null;view.month=w&&w.getFullYear()===2027&&w.getMonth()===1?1:0}
+  if(!view.day)view.day=nx&&when(nx)>=WIN_START&&when(nx)<=WIN_END?when(nx):WIN_START;
+  document.getElementById('monthSeg').innerHTML=['Gennaio','Febbraio'].map((m,i)=>`<button type="button" data-month="${i}" aria-pressed="${view.month===i}">${m}</button>`).join('');
+  const m=view.month,first=new Date(2027,m,1),lead=(first.getDay()+6)%7;
+  let h='<div class="wk h" aria-hidden="true"><span>L</span><span>M</span><span>M</span><span>G</span><span>V</span><span>S</span><span>D</span></div><div class="wk">';
+  for(let i=0;i<lead;i++)h+='<span></span>';
+  for(let d=first;d.getMonth()===m;d=add(d,1)){const k=iso(d),g=d.getDay(),ex=cl[k]||[],off=k<WIN_START||k>WIN_END||!g||g===6;
+    const cls=['dd',off?'off':'',apDays[k]&&!ex.length?'ap':'',ex.length?'ex':'',nx&&ex.includes(nx)?'nx':'',ex.length>1?'x':'',k===t?'today':'',k===view.day?'sel':''].filter(Boolean).join(' ');
+    const lbl=`${fmtD(d)}${ex.length?': '+ex.map(e=>e.sh).join(' e '):apDays[k]?': appello':''}`;
+    h+=`<button type="button" class="${cls}" data-day="${k}" aria-label="${esc(lbl)}" aria-pressed="${k===view.day}"><span class="c">${d.getDate()}</span><span class="p"></span></button>`}
+  document.getElementById('cal').innerHTML=h+'</div>';
+  const sd=pd(view.day),chosen=cl[view.day]||[],others=(apDays[view.day]||[]).filter(e=>!chosen.includes(e));
+  let a=`<div class="day"><p>${GG[sd.getDay()]}</p><b>${sd.getDate()}</b></div>`;
+  if(!chosen.length&&!others.length)a+=`<p class="none">Nessun appello il ${sd.getDate()} ${MESL[sd.getMonth()]}.</p>`;
+  else a+='<ul>'+chosen.map(e=>{const i=e.ap.indexOf(view.day);return `<li style="--k:${nx===e?'var(--red)':'var(--blue)'}"><b>${esc(e.n)}</b><span>${esc(e.ty)} · ${i+1}° appello${e.p===view.day?' · consigliato':''}${st(e.id).s==='book'?' · prenotato':''}</span></li>`}).join('')
+    +others.map(e=>`<li style="--k:var(--dot)"><b>${esc(e.n)}</b><span>Appello non scelto · ${e.ap.indexOf(view.day)+1}° appello</span></li>`).join('')+'</ul>';
+  document.getElementById('agenda').innerHTML=a;
 }
-const chips=e=>{const c=choice(e),o=st(e.id);let h=`<div class="chips" role="group" aria-label="Appello di ${esc(e.n)}">`;
-  e.ap.forEach((x,i)=>{const on=c===x,rec=x===e.p;h+=`<button type="button" class="chip ${on?'on':''} ${rec?'rec':''}" data-pick="${e.id}" data-v="${x}" aria-pressed="${on}"><b>${fmt(x)}</b><small>${i+1}° appello${rec?' · consigliato':''}</small></button>`});
-  h+=`<button type="button" class="chip ${c==='EST'?'on':''} ${e.p==='EST'?'rec':''}" data-pick="${e.id}" data-v="EST" aria-pressed="${c==='EST'}"><b>Più avanti</b><small>estate o settembre${e.p==='EST'?' · consigliato':''}</small></button>`;
-  if(!e.p)h+=`<button type="button" class="chip ${!c?'on':''}" data-pick="${e.id}" data-v="" aria-pressed="${!c}"><b>Da decidere</b><small>nessuna data</small></button>`;
+function plan(){
+  const w=winter(),cl=clashes(),nx=nextExam();
+  document.getElementById('sessTot').textContent=w.length?`+${w.reduce((a,e)=>a+e.c,0)} CFU`:'';
+  const warn=[];
+  for(const[k,v]of Object.entries(cl))if(v.length>1)warn.push([`${v.map(e=>e.sh).join(' e ')} lo stesso giorno`,`${fmt(k)}: spostane uno.`]);
+  w.forEach((e,i)=>{if(i){const g=diff(pd(when(w[i-1])),pd(when(e)))-1;if(g>=0&&g<4&&when(e)!==when(w[i-1]))warn.push([`${e.sh} è troppo vicino a ${w[i-1].sh}`,`${g===0?'Nessun giorno libero':g===1?'Solo 1 giorno libero':'Solo '+g+' giorni liberi'} in mezzo.`])}});
+  document.getElementById('alerts').innerHTML=warn.map(([t,s])=>`<div class="warn">${ico.warn}<div><p>${esc(t)}</p><span>${esc(s)}</span><button type="button" data-goto="appelli">Cambia data</button></div></div>`).join('');
+  let s='';
+  w.forEach((e,i)=>{const d=pd(when(e)),nxt=w[i+1],bk=st(e.id).s==='book';
+    const ahead=i===0?diff(today(),d):null;
+    s+=`<div class="st"><div class="rail"><div class="badge ${e===nx?'nx':bk?'bk':''}"><small>${MES[d.getMonth()]}</small><b>${d.getDate()}</b></div>${nxt?'<div class="ln"></div>':''}</div><div class="bd"><h3>${esc(e.n)}</h3><p class="mt">${esc(e.ty)} · ${e.c} CFU${bk?' · prenotato':''}${ahead!==null&&ahead>=0?` · tra ${ahead} ${ahead===1?'giorno':'giorni'}`:''}</p>`;
+    if(nxt){const g=diff(d,pd(when(nxt)))-1;if(when(nxt)!==when(e)){const k=g>=10?'good':g>=4?'mid':'low';
+      s+=`<div class="gap ${k}"><div class="t"><span>${g===0?'Nessun giorno di studio':g===1?'1 giorno di studio':g+' giorni di studio'} per ${esc(nxt.sh)}</span><span>${k==='good'?'Ottimo':k==='mid'?'Giusto':'Poco'}</span></div><div class="bar"><i style="width:${Math.max(4,Math.min(100,g/21*100)).toFixed(0)}%"></i></div></div>`}}
+    s+='</div></div>'});
+  document.getElementById('seq').innerHTML=s||'<p class="empty">Nessun esame scelto per gennaio e febbraio.</p>';
+  const later=ordered().filter(e=>st(e.id).s!=='done'&&choice(e)==='EST'),tbd=ordered().filter(e=>st(e.id).s!=='done'&&!choice(e));
+  const r=(t,list)=>list.length?`<button type="button" class="row go" data-goto="appelli"><div class="tx"><p class="nm">${t}</p><p class="mt">${list.map(e=>esc(e.sh)).join(', ')}</p></div><span class="ch">${list.length} ›</span></button>`:'';
+  const lt=r('Più avanti: estate o settembre',later)+r('Data da decidere',tbd);
+  const el=document.getElementById('later');el.innerHTML=lt;el.hidden=!lt;
+}
+const opts=e=>{const c=choice(e),o=st(e.id);
+  let h=`<div class="opts" role="group" aria-label="Appello di ${esc(e.n)}">`+e.ap.map(x=>{const on=c===x,rec=x===e.p,d=pd(x);
+    return `<button type="button" class="opt" data-pick="${e.id}" data-v="${x}" aria-pressed="${on}">${rec?'<span class="tg">Consigliato</span>':''}<small>${['Domenica','Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato'][d.getDay()]}</small><b>${d.getDate()} ${MES[d.getMonth()]}</b></button>`}).join('')+'</div>';
+  h+=`<div class="more"><button type="button" class="mo" data-pick="${e.id}" data-v="EST" aria-pressed="${c==='EST'}">Estate o settembre${e.p==='EST'?'<em>Consigliato</em>':''}</button>`;
+  if(!e.p)h+=`<button type="button" class="mo" data-pick="${e.id}" data-v="" aria-pressed="${!c}">Da decidere</button>`;
   h+='</div>';
-  if(o.d&&o.d!=='EST'&&!e.ap.includes(o.d))h+=`<p class="out">La data salvata (${fmt(o.d)}) non è un appello di questo esame: toccane uno.</p>`;
-  const cl=clashes(),w=when(e);if(w&&cl[w]&&cl[w].length>1)h+=`<p class="out">Lo stesso giorno hai anche ${cl[w].filter(x=>x!==e).map(x=>esc(x.sh)).join(' e ')}.</p>`;
-  if(mine(e)&&e.p)h+=`<p class="mine">Hai cambiato il mio consiglio (${e.p==='EST'?'estate o settembre':fmt(e.p)}).</p>`;
+  if(o.d&&o.d!=='EST'&&!e.ap.includes(o.d))h+=`<p class="msg">La data salvata (${fmt(o.d)}) non è un appello di questo esame: toccane uno.</p>`;
+  const cl=clashes(),w=when(e);if(w&&cl[w]&&cl[w].length>1)h+=`<p class="msg">Lo stesso giorno hai anche ${cl[w].filter(x=>x!==e).map(x=>esc(x.sh)).join(' e ')}.</p>`;
+  if(mine(e)&&e.p)h+=`<p class="msg m">Hai cambiato il mio consiglio (${e.p==='EST'?'estate o settembre':fmt(e.p)}).</p>`;
   return h};
 function pick(){
-  document.getElementById('pick').innerHTML=ORD.map(([t,ids])=>`<h3 class="yh">${t}</h3>`+ids.map(id=>{const e=byId(id),o=st(id);
-    if(o.s==='done')return `<div class="ex"><h3>${esc(e.n)}</h3><p class="meta">Superato${o.v?' con '+esc(o.v==='30L'?'30 e lode':o.v):''}</p></div>`;
-    return `<div class="ex"><h3>${esc(e.n)}</h3><p class="meta">${e.c} CFU · ${esc(e.ty)} · lezioni ${esc(e.sem)}</p><p class="note">${esc(e.note)}</p>${chips(e)}</div>`}).join('')).join('');
+  document.getElementById('pick').innerHTML=ORD.map(([t,ids])=>`<h2 class="sh">${t}</h2>`+ids.map(id=>{const e=byId(id),o=st(id);
+    if(o.s==='done')return `<div class="card ex done"><div><h3>${esc(e.n)}</h3><p class="small" style="margin:2px 0 0">${e.c} CFU</p></div>${pill(e)}</div>`;
+    return `<div class="card ex"><div class="hd"><h3>${esc(e.n)}</h3><span>${esc(e.ty)} · ${e.c} CFU</span></div><p class="nt">${esc(e.note)}</p>${opts(e)}</div>`}).join('')).join('');
 }
-const seg=e=>{const s=st(e.id).s;return `<div class="seg" role="group" aria-label="Stato di ${esc(e.n)}">${['todo','book','done'].map(k=>`<button type="button" data-id="${e.id}" data-s="${k}" aria-pressed="${s===k}">${k==='done'&&isTpv(e)?'Idoneo':lab[k]}</button>`).join('')}</div>`};
-const voto=e=>{const o=st(e.id);if(o.s!=='done'||e.t!=='Esame')return '';return `<label class="f">Voto <select id="v-${e.id}" data-id="${e.id}"><option value="">–</option>${Array.from({length:13},(_,i)=>18+i).map(n=>`<option ${String(n)===o.v?'selected':''}>${n}</option>`).join('')}<option value="30L" ${o.v==='30L'?'selected':''}>30 e lode</option></select></label>`};
-const quando=e=>{const c=choice(e),o=st(e.id);if(o.s==='done')return '';if(c==='EST')return 'estate o settembre 2027';if(c)return fmt(c)+' 2027'+(mine(e)?' · scelta da te':' · consigliato');if(e.per)return e.per+' 2027';if(e.y===3)return 'a.a. 2027/28';return 'data da decidere'};
-const row=e=>{const o=st(e.id),q=quando(e);return `<div class="r ${o.s==='done'?'done':''}"><div><h4>${esc(e.n)}</h4><p class="meta">${esc(e.ty||e.t)}${q?' · '+esc(q):''}${e.y===3&&e.note?' · '+esc(e.note):''}</p></div><div class="cf">${e.c} CFU</div><div class="ctl">${seg(e)}${voto(e)}</div></div>`};
-function libretto(){
-  let g='';const r=e=>{const s=st(e.id).s,w=when(e);return s==='done'?0:s==='book'?1:(w&&w<=WIN_END)?2:3};
-  for(const e of [...E].sort((a,b)=>r(a)-r(b))){const s=st(e.id).s,w=when(e),cl=s==='done'?'d':s==='book'?'b':(w&&w<=WIN_END)?'p':'';for(let i=0;i<e.c;i++)g+=`<div class="cell ${cl}" title="${esc(e.n)}"></div>`}
-  document.getElementById('grid').innerHTML=g;
-  const names={1:'1° anno',2:'2° anno',3:'3° anno · a.a. 2027/28'};
-  document.getElementById('list').innerHTML=[1,2,3].map(y=>{const ex=E.filter(e=>e.y===y),tot=ex.reduce((a,e)=>a+e.c,0),done=ex.filter(e=>st(e.id).s==='done'),ok=done.reduce((a,e)=>a+e.c,0),open=ex.filter(e=>st(e.id).s!=='done');
-    let h=`<h3 class="yh">${names[y]} · ${ok}/${tot} CFU</h3>`;
-    if(y===3)return h+`<details><summary>Mostra i ${ex.length} esami e attività del 3° anno</summary>${ex.map(row).join('')}</details>`;
-    h+=`<div class="rows">${open.map(row).join('')}</div>`;
-    if(done.length)h+=`<details><summary>${done.length} ${done.length===1?'superato':'superati'} · ${ok} CFU</summary>${done.map(row).join('')}</details>`;
-    return h}).join('');
-}
+const quando=e=>{const c=choice(e),o=st(e.id);if(o.s==='done')return '';if(c==='EST')return 'estate o settembre';if(c)return fmt(c)+(mine(e)?' · scelta tua':'');if(e.per)return e.per;if(e.y===3)return 'a.a. 2027/28';return 'data da decidere'};
 function semester(){
-  document.getElementById('semCards').innerHTML=['apei','educazione','tpvclin','tpvcogn'].map(byId).map(e=>`<div class="card"><span class="tag ${isTpv(e)?'r':''}">${isTpv(e)?'Tirocinio obbligatorio':'Esame obbligatorio'}</span><h3>${esc(e.n)}</h3><p class="meta">${e.c} CFU · ${esc(e.per)} · ${esc(e.doc)}</p><p class="note">${isTpv(e)?'Idoneità senza voto: segna "Idoneo" quando la ottieni.':'Esame: '+esc(quando(e))+'.'}</p>${isTpv(e)?seg(e):''}</div>`).join('');
+  document.getElementById('semEx').innerHTML=['apei','educazione'].map(byId).map(e=>`<div class="row"><span class="cf">${e.c}</span><div class="tx"><p class="nm">${esc(e.n)}</p><p class="mt">${esc(e.doc)} · esame: ${esc(quando(e)||'superato')}</p></div>${pill(e)}</div>`).join('');
+  document.getElementById('semTpv').innerHTML=['tpvclin','tpvcogn'].map(byId).map(e=>{const ok=st(e.id).s==='done';
+    return `<div class="row"><span class="cf r">${e.c}</span><div class="tx"><p class="nm">${esc(e.n.replace('TPV · Strumenti di valutazione ','TPV · '))}</p><p class="mt">${esc(e.doc)}</p></div><button type="button" class="pill tpvb ${ok?'ok':''}" data-tpv="${e.id}" aria-pressed="${ok}" aria-label="${esc(e.n)}: ${ok?'idoneo, tocca per tornare a da fare':'da fare, tocca quando ottieni l\'idoneità'}">${ok?'Idoneo ✓':'Da fare'}</button></div>`}).join('');
   const est=E.filter(e=>e.ap&&st(e.id).s!=='done'&&choice(e)==='EST');
-  document.getElementById('est').innerHTML=est.length?est.map(e=>`<div class="r"><div><h4>${esc(e.n)}</h4><p class="meta">${esc(e.ty)} · ${mine(e)?'spostato da te':'consigliato'} · date non ancora uscite</p></div><div class="cf">${e.c} CFU</div></div>`).join('')+`<p class="foot">Totale: ${est.reduce((a,e)=>a+e.c,0)} CFU.</p>`:'<p class="foot">Nessun esame rimandato all\'estate.</p>';
+  document.getElementById('estTot').textContent=est.length?est.reduce((a,e)=>a+e.c,0)+' CFU':'';
+  document.getElementById('est').innerHTML=est.length?est.map(e=>`<div class="row"><span class="cf">${e.c}</span><div class="tx"><p class="nm">${esc(e.n)}</p><p class="mt">${esc(e.ty)} · ${mine(e)?'spostato da te':'consigliato'}</p></div></div>`).join(''):'<p class="empty">Nessun esame rimandato all\'estate.</p>';
 }
-function render(){head();session();pick();semester();libretto()}
-
+const seg=e=>{const s=st(e.id).s;return `<div class="seg3" role="group" aria-label="Stato di ${esc(e.n)}">${['todo','book','done'].map(k=>`<button type="button" data-id="${e.id}" data-s="${k}" aria-pressed="${s===k}">${k==='done'&&isTpv(e)?'Idoneo':lab[k]}</button>`).join('')}</div>`};
+const voto=e=>{const o=st(e.id);if(o.s!=='done'||e.t!=='Esame')return '';return `<label class="f">Voto <select data-id="${e.id}"><option value="">–</option>${Array.from({length:13},(_,i)=>18+i).map(n=>`<option ${String(n)===o.v?'selected':''}>${n}</option>`).join('')}<option value="30L" ${o.v==='30L'?'selected':''}>30 e lode</option></select></label>`};
+function libretto(){
+  const names={1:'1° anno',2:'2° anno',3:'3° anno'};let got=0,win=0;
+  const yrs=[1,2,3].map(y=>{const ex=E.filter(e=>e.y===y),tot=ex.reduce((a,e)=>a+e.c,0),done=ex.filter(e=>st(e.id).s==='done').reduce((a,e)=>a+e.c,0),pl=ex.filter(e=>st(e.id).s!=='done'&&(st(e.id).s==='book'||when(e))).reduce((a,e)=>a+e.c,0);got+=done;win+=pl;return{y,tot,done,pl}});
+  document.getElementById('sum').innerHTML=`<div class="tot"><b>${got}<small> / 180 CFU</small></b><span class="small">${got+win} dopo l'inverno</span></div>`+
+    yrs.map(r=>`<div class="yr"><div class="l">${names[r.y]}<span>${r.done} / ${r.tot}${r.pl?' · '+r.pl+' in programma':''}</span></div><div class="b"><i style="width:${(r.done/r.tot*100).toFixed(1)}%;background:var(--blue)"></i><i style="width:${(r.pl/r.tot*100).toFixed(1)}%;background:var(--dot)"></i></div></div>`).join('')+
+    '<div class="lg"><span><i style="--k:var(--blue)"></i>Superati</span><span><i style="--k:var(--dot)"></i>In programma</span></div>';
+  if(view.year===null)view.year=yrs.find(r=>r.done<r.tot&&E.some(e=>e.y===r.y&&when(e)))?.y||2;
+  document.getElementById('yearSeg').innerHTML=[1,2,3].map(y=>`<button type="button" data-year="${y}" aria-pressed="${view.year===y}">${names[y]}</button>`).join('');
+  const rk=e=>{const s=st(e.id).s;return s==='done'?3:s==='book'?0:when(e)?1:2};
+  const ex=E.filter(e=>e.y===view.year).sort((a,b)=>rk(a)-rk(b)||(when(a)||'z').localeCompare(when(b)||'z'));
+  document.getElementById('list').innerHTML=ex.map(e=>{const q=quando(e);
+    return `<details class="ent" data-row="${e.id}" ${view.open.has(e.id)?'open':''}><summary><div><p class="nm">${esc(e.n)}</p><p class="mt">${e.c} CFU${q?' · '+esc(q):''}${e.y===3&&e.note?' · '+esc(e.note):''}</p></div>${pill(e)}</summary><div class="body">${seg(e)}${voto(e)}</div></details>`}).join('');
+}
+function markTab(t){
+  view.tab=t;
+  document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===t)));
+  document.getElementById('tabin').style.setProperty('--i',TABS.indexOf(t));
+  try{localStorage.setItem(TABKEY,t)}catch(e){}
+  try{history.replaceState(null,'','#'+t)}catch(e){}
+}
+function showTab(t,smooth){
+  if(!TABS.includes(t))t='sessione';
+  const tr=document.getElementById('track'),i=TABS.indexOf(t);
+  if(t===view.tab&&smooth)tr.children[i].scrollTo({top:0,behavior:'smooth'});
+  if(!smooth)tr.classList.add('drag');
+  tr.style.transform='';tr.style.setProperty('--i',i);
+  if(!smooth)requestAnimationFrame(()=>requestAnimationFrame(()=>tr.classList.remove('drag')));
+  markTab(t);
+}
+function render(){quote();hero();tiles();calendar();plan();pick();semester();libretto()}
 let ref=null,dirty=false,timer=null,chain=Promise.resolve();
 const sync=(k,t)=>{const el=document.getElementById('sync');el.className='sync '+k;el.textContent=t};
 function persist(){
@@ -364,14 +510,48 @@ function persist(){
   timer=setTimeout(()=>{const body={saved:JSON.parse(JSON.stringify(saved))};chain=chain.then(()=>ref.set(body)).then(()=>{dirty=false;sync('ok','Salvato sul tuo account: lo ritrovi su iPhone e computer.')},()=>{dirty=false;sync('err','Ultima modifica salvata solo su questo dispositivo.')})},700);
 }
 function change(id,patch){saved[id]={...(saved[id]||{}),...patch};persist();render()}
+const refocus=sel=>{const f=document.querySelector(sel);if(f)f.focus({preventScroll:true})};
+let tabEat=false;
 document.addEventListener('click',ev=>{
-  const p=ev.target.closest('[data-pick]');if(p){const id=p.dataset.pick;change(id,{d:p.dataset.v});const f=document.querySelector(`[data-pick="${id}"][data-v="${p.dataset.v}"]`);if(f)f.focus({preventScroll:true});return}
-  const b=ev.target.closest('.seg button');if(b){const id=b.dataset.id;change(id,{s:b.dataset.s});const f=document.querySelector(`.seg button[data-id="${id}"][data-s="${b.dataset.s}"]`);if(f)f.focus({preventScroll:true})}
+  const t=ev.target;
+  const tab=t.closest('[data-tab]');if(tab){if(!tabEat)showTab(tab.dataset.tab,true);return}
+  const go=t.closest('[data-goto]');if(go){showTab(go.dataset.goto,true);return}
+  const p=t.closest('[data-pick]');if(p){const id=p.dataset.pick,v=p.dataset.v;change(id,{d:v});refocus(`[data-pick="${id}"][data-v="${v}"]`);return}
+  const mo=t.closest('[data-month]');if(mo){view.month=+mo.dataset.month;calendar();refocus(`[data-month="${view.month}"]`);return}
+  const dd=t.closest('[data-day]');if(dd){view.day=dd.dataset.day;calendar();refocus(`[data-day="${view.day}"]`);return}
+  const yr=t.closest('[data-year]');if(yr){view.year=+yr.dataset.year;view.open.clear();libretto();refocus(`[data-year="${view.year}"]`);return}
+  const bk=t.closest('[data-book]');if(bk){change(bk.dataset.book,{s:bk.dataset.v});refocus('[data-book]');return}
+  const tp=t.closest('[data-tpv]');if(tp){const id=tp.dataset.tpv;change(id,{s:st(id).s==='done'?'todo':'done'});refocus(`[data-tpv="${id}"]`);return}
+  const b=t.closest('.seg3 button');if(b){const id=b.dataset.id;view.open.add(id);change(id,{s:b.dataset.s});refocus(`.seg3 button[data-id="${id}"][data-s="${b.dataset.s}"]`)}
 });
-document.addEventListener('change',ev=>{const t=ev.target;if(t.tagName==='SELECT'&&t.dataset.id)change(t.dataset.id,{v:t.value})});
+document.addEventListener('toggle',ev=>{const d=ev.target;if(d.matches&&d.matches('details[data-row]')){d.open?view.open.add(d.dataset.row):view.open.delete(d.dataset.row)}},true);
+document.addEventListener('change',ev=>{const t=ev.target;if(t.tagName==='SELECT'&&t.dataset.id){view.open.add(t.dataset.id);change(t.dataset.id,{v:t.value});refocus(`select[data-id="${t.dataset.id}"]`)}});
+document.querySelector('[role=tablist]').addEventListener('keydown',ev=>{const i=TABS.indexOf(view.tab);let j=null;if(ev.key==='ArrowRight')j=(i+1)%4;else if(ev.key==='ArrowLeft')j=(i+3)%4;if(j===null)return;ev.preventDefault();showTab(TABS[j],true);refocus(`[data-tab="${TABS[j]}"]`)});
 let armed=false;
-document.getElementById('reset').addEventListener('click',()=>{const m=document.getElementById('resetMsg');if(!armed){armed=true;m.textContent='Premi di nuovo per cancellare stati, date e voti inseriti.';setTimeout(()=>{armed=false;m.textContent=''},4000);return}saved={};armed=false;m.textContent='Piano ripristinato.';persist();render()});
-render();
+document.getElementById('reset').addEventListener('click',()=>{const m=document.getElementById('resetMsg');if(!armed){armed=true;m.textContent='Premi di nuovo per cancellare stati, date e voti inseriti.';setTimeout(()=>{armed=false;m.textContent=''},4000);return}saved={};armed=false;view.open.clear();m.textContent='Piano ripristinato.';persist();render()});
+let first=(location.hash||'').slice(1);if(!TABS.includes(first)){try{first=localStorage.getItem(TABKEY)||''}catch(e){first=''}}
+render();showTab(first,false);requestAnimationFrame(()=>showTab(view.tab,false));
+{const tr=document.getElementById('track');let sx=0,sy=0,dx=0,t0=0,pid=null,lock=null,eat=false;
+ const W=()=>tr.parentElement.clientWidth;
+ tr.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'||pid!==null)return;pid=e.pointerId;sx=e.clientX;sy=e.clientY;dx=0;lock=null;t0=performance.now()});
+ tr.addEventListener('pointermove',e=>{if(e.pointerId!==pid)return;const x=e.clientX-sx,y=e.clientY-sy;
+   if(lock===null){if(Math.abs(x)<8&&Math.abs(y)<8)return;lock=Math.abs(x)>Math.abs(y)*1.1?'x':'y';if(lock==='x'){tr.classList.add('drag');try{tr.setPointerCapture(pid)}catch(_){}}}
+   if(lock!=='x')return;const i=TABS.indexOf(view.tab);dx=(i===0&&x>0)||(i===3&&x<0)?x/3:x;tr.style.transform=`translate3d(${-i*W()+dx}px,0,0)`});
+ const end=e=>{if(e.pointerId!==pid)return;pid=null;if(lock!=='x')return;lock=null;tr.classList.remove('drag');eat=true;setTimeout(()=>eat=false,60);
+   const i=TABS.indexOf(view.tab),fast=performance.now()-t0<280&&Math.abs(dx)>40;let n=i;
+   if(dx<-W()*.22||(fast&&dx<0))n=Math.min(3,i+1);else if(dx>W()*.22||(fast&&dx>0))n=Math.max(0,i-1);
+   tr.style.transform='';showTab(TABS[n],true)};
+ tr.addEventListener('pointerup',end);tr.addEventListener('pointercancel',end);
+ tr.addEventListener('click',e=>{if(eat){e.stopPropagation();e.preventDefault()}},true);}
+{const bar=document.getElementById('tabin'),box=bar.parentElement,lens=bar.querySelector('.lens');let bp=null,sx=0,moved=false;
+ const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+ const at=e=>{const r=bar.getBoundingClientRect(),w=r.width/4,x=e.clientX-r.left;return{r,w,x,i:cl(Math.floor(x/w),0,3)}};
+ bar.addEventListener('pointerdown',e=>{if(e.button>0)return;bp=e.pointerId;sx=e.clientX;moved=false;try{bar.setPointerCapture(bp)}catch(_){}});
+ bar.addEventListener('pointermove',e=>{if(e.pointerId!==bp)return;if(!moved&&Math.abs(e.clientX-sx)<6)return;moved=true;box.classList.add('drag');
+   const{r,w,x,i}=at(e);lens.style.transform=`translateX(${cl(x-w/2,0,r.width-w)}px)`;if(TABS[i]!==view.tab)showTab(TABS[i],true)});
+ const up=(e,pick)=>{if(e.pointerId!==bp)return;bp=null;box.classList.remove('drag');lens.style.transform='';
+   if(pick){const{i}=at(e);if(!moved||TABS[i]!==view.tab)showTab(TABS[i],true);tabEat=true;setTimeout(()=>tabEat=false,80)}};
+ bar.addEventListener('pointerup',e=>up(e,true));bar.addEventListener('pointercancel',e=>up(e,false));}
 (async()=>{
   if(!(window.claude&&window.claude.use)){sync('','Salvato solo su questo dispositivo.');return}
   const db=await window.claude.use('db'),u=await window.claude.use('user'),uid=u?await u.id():null;
